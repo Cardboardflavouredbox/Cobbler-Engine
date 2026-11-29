@@ -128,8 +128,9 @@ void CameraUpdate() {
     // Camera->zoom =
     //     std::lerp(Camera->zoom, zoom, 1 - std::pow(0.001f, updatedeltaTime));
 
-    glm::vec3 offset = Camera->lookat * luaoffset.y +
-                       Camera->right * luaoffset.x + Camera->up * luaoffset.z;
+    glm::vec3 offset =
+        Camera->lookat * luaoffset.y + Camera->right * luaoffset.x +
+        Camera->up * (luaoffset.z + LocalPlayer->cameraheadoffset);
 
     const float radius = 0.125f;
 
