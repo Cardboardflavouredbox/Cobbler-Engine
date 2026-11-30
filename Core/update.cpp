@@ -630,7 +630,10 @@ void Entitypushaway(Entity* entity) {
           glm::vec3(0, 0, tempentity->hitboxradius) + tempentity->position,
           glm::vec3(0, 0, tempentity->hitboxlength - tempentity->hitboxradius) +
               tempentity->position);
-      glm::vec3 normal = glm::normalize(temp.A - temp.B);
+      glm::vec3 normal = glm::vec3(0);
+      if (temp.dist > glm::epsilon<float>()) {
+        normal = glm::normalize(temp.A - temp.B);
+      }
       if (temp.dist < entity->hitboxradius + tempentity->hitboxradius) {
         entity->velocityvec3 += normal * 0.75f;
         tempentity->velocityvec3 -= normal * 0.75f;
@@ -647,7 +650,10 @@ void Entitypushaway(Entity* entity) {
           glm::vec3(0, 0, tempentity->hitboxradius) + tempentity->position,
           glm::vec3(0, 0, tempentity->hitboxlength - tempentity->hitboxradius) +
               tempentity->position);
-      glm::vec3 normal = glm::normalize(temp.A - temp.B);
+      glm::vec3 normal = glm::vec3(0);
+      if (temp.dist > glm::epsilon<float>()) {
+        normal = glm::normalize(temp.A - temp.B);
+      }
       if (temp.dist < entity->hitboxradius + tempentity->hitboxradius) {
         entity->velocityvec3 += normal * 0.75f;
         tempentity->velocityvec3 -= normal * 0.75f;
