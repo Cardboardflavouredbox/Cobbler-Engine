@@ -106,8 +106,10 @@ void processinputs() {
 void CameraUpdate() {
   if (LocalPlayer != NULL) {
     Camera->lua["Rightclick"] = LocalInputs->rightclick;
+    Camera->lua["LerpValue"] = 1 - std::pow(0.00001f, updatedeltaTime);
 
-    glm::vec3 luaoffset = Camera->luaupdate();
+    glm::vec3 luaoffset = Camera->luaupdate(Camera->offset);
+    Camera->offset = luaoffset;
 
     glm::vec3 temppos = LocalPlayer->position;
     temppos.z += LocalPlayer->cameraoffset;
@@ -568,73 +570,6 @@ void SendNetData() {
     CobblerSendNet();
     GlobalNetworkStuff->Onlinesendwait += 0.05f;
   }
-}
-
-void HitScanAttack(float damage, float xrot, float yrot) {
-  glm::vec3 targetdir = Camera->lookat - Camera->pos;
-
-  glm::vec3 right = glm::normalize(glm::cross(targetdir, glm::vec3(0, 0, 1))),
-            up = glm::normalize(glm::cross(right, targetdir));
-
-  targetdir = glm::angleAxis(glm::radians(xrot), up) * targetdir;
-
-  targetdir = glm::angleAxis(glm::radians(yrot), right) * targetdir;
-
-  glm::vec3 ray[2];
-  ray[0] = LocalPlayer->position;
-  ray[0].z += LocalPlayer->cameraoffset;
-  ray[1] = targetdir;
-  ray[1] *= 128.f;
-  ray[1] += Camera->pos;
-
-  // uint32_t lightindex = LightMapEmptyIndex();
-  // Lights[lightindex] = new TempLight(lightindex, 0.125f);
-  // Lights[lightindex]->position = targetdir * 0.25f + LocalPlayer->position;
-  // Lights[lightindex]->position.z += LocalPlayer->cameraoffset;
-  // Lights[lightindex]->startspecularStrength = 0.125f;
-  // Lights[lightindex]->startdiffusionStrength = 0.05f;
-  // Lights[lightindex]->color[0] = 1;
-  // Lights[lightindex]->color[1] = 0.9f;
-  // Lights[lightindex]->color[2] = 0.5f;
-
-  movecollisionresult resultthing;
-
-  raycastcheck(ray, LocalPlayer->teamindex, resultthing);
-
-  if (resultthing.CollidedwithEntityAtAll) {
-    EntityDamageInfo infothing;
-    infothing.damage = damage;
-    infothing.FromPlayer = false;
-    infothing.SourceEntityIndex = 0;
-
-    for (int i = 0; i < 3; i++) infothing.pushdir[i] = targetdir[i];
-    if (resultthing.CollidedWithPlayer) {
-      infothing.TargetEntityIndex = resultthing.collidedID;
-      infothing.TargetIsPlayer = true;
-    } else {
-      infothing.TargetEntityIndex = resultthing.collidedID;
-      infothing.TargetIsPlayer = false;
-    }
-    DamageEntity(infothing, true);
-  }
-
-  if (resultthing.dist <= 0) {
-    resultthing.dist = 128.f;
-  }
-
-  glm::vec3 dir;
-
-  dir = targetdir;
-  dir *= resultthing.dist;
-  dir += Camera->pos;
-
-  ParticleSpawn(ParticleSpawnInfo{1,
-                                  {1 / 32.f, -1 / 112.f, 0},
-                                  {dir[0], dir[1], dir[2]},
-                                  true,
-                                  false,
-                                  0},
-                true);
 }
 
 // add checks for walls later!

@@ -101,6 +101,90 @@ glm::quat setquatfromdir(glm::vec3 dir) {
          glm::quatLookAt(glm::vec3(0, 1, 0), glm::vec3(0, 0, -1));
 }
 
+void HitScanAttack(Entity* entity, float damage, float xrot = 0.f,
+                   float yrot = 0.f) {
+  glm::vec3 targetdir;
+  if (entity == LocalPlayer) {
+    glm::vec3 ray[2];
+    ray[0] = Camera->pos;
+    ray[1] = (Camera->lookat - Camera->pos) * 128.f + Camera->pos;
+    movecollisionresult tempresult;
+    raycastcheck(ray, entity->teamindex, tempresult);
+
+    if (tempresult.dist <= 0) {
+      tempresult.dist = 128.f;
+    }
+
+    targetdir = Camera->lookat - Camera->pos;
+    targetdir *= tempresult.dist;
+    targetdir += Camera->pos - entity->position;
+  } else {
+    targetdir = setvec3dir(entity->dir);
+  }
+
+  glm::vec3 right = glm::normalize(glm::cross(targetdir, glm::vec3(0, 0, 1))),
+            up = glm::normalize(glm::cross(right, targetdir));
+
+  targetdir = glm::angleAxis(glm::radians(xrot), up) * targetdir;
+
+  targetdir = glm::angleAxis(glm::radians(yrot), right) * targetdir;
+
+  glm::vec3 ray[2];
+  ray[0] = entity->position;
+  ray[1] = targetdir;
+  ray[1] *= 128.f;
+  ray[1] += entity->position;
+
+  // uint32_t lightindex = LightMapEmptyIndex();
+  // Lights[lightindex] = new TempLight(lightindex, 0.125f);
+  // Lights[lightindex]->position = targetdir * 0.25f + LocalPlayer->position;
+  // Lights[lightindex]->position.z += LocalPlayer->cameraoffset;
+  // Lights[lightindex]->startspecularStrength = 0.125f;
+  // Lights[lightindex]->startdiffusionStrength = 0.05f;
+  // Lights[lightindex]->color[0] = 1;
+  // Lights[lightindex]->color[1] = 0.9f;
+  // Lights[lightindex]->color[2] = 0.5f;
+
+  movecollisionresult resultthing;
+
+  raycastcheck(ray, entity->teamindex, resultthing);
+
+  if (resultthing.CollidedwithEntityAtAll) {
+    EntityDamageInfo infothing;
+    infothing.damage = damage;
+    infothing.FromPlayer = false;
+    infothing.SourceEntityIndex = entity->EntityIndex;
+
+    for (int i = 0; i < 3; i++) infothing.pushdir[i] = targetdir[i];
+    if (resultthing.CollidedWithPlayer) {
+      infothing.TargetEntityIndex = resultthing.collidedID;
+      infothing.TargetIsPlayer = true;
+    } else {
+      infothing.TargetEntityIndex = resultthing.collidedID;
+      infothing.TargetIsPlayer = false;
+    }
+    DamageEntity(infothing, true);
+  }
+
+  if (resultthing.dist <= 0) {
+    resultthing.dist = 128.f;
+  }
+
+  glm::vec3 dir;
+
+  dir = glm::normalize(targetdir);
+  dir *= resultthing.dist;
+  dir += entity->position;
+
+  ParticleSpawn(ParticleSpawnInfo{1,
+                                  {1 / 32.f, -1 / 112.f, 0},
+                                  {dir[0], dir[1], dir[2]},
+                                  true,
+                                  false,
+                                  0},
+                true);
+}
+
 void Modeltransform::SetActions(const std::vector<int>& input) {
   for (int i = 0; i < input.size(); i++) {
     Modeltransform::action actionthing;

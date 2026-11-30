@@ -18,7 +18,7 @@
 struct CameraClass {
   sol::state lua;
   sol::protected_function luaupdate;
-  glm::vec3 pos, lookat, right, up;
+  glm::vec3 pos, lookat, right, up, offset;
 };
 
 LIB_API extern CameraClass* Camera;

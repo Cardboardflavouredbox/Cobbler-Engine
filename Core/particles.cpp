@@ -336,7 +336,7 @@ struct RayParticle : Particle {
     if (length < 0) {
       length = glm::distance(realposition, direction);
     }
-    t += 90.f * updatedeltaTime / length;
+    t += 180.f * updatedeltaTime / length;
     if (t >= 1) {
       ParticledeleteQueue.push(ParticleIndex);
 
