@@ -118,7 +118,7 @@ void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
   if (bone != NULL) {
     pos = bone->tail;
 
-    BoneResult* boneresult = &BoneResultmapVector[bonecode];
+    BoneResult* boneresult = &entity->Modelthing->BoneResultmapVector[bonecode];
 
     pos *= bone->restpose.scale;
     pos = bone->restpose.rot * pos;
@@ -273,7 +273,6 @@ void Entity::setup(uint32_t Index, std::string path) {
       Global->GameFolder.string() + "/entities/" + path + ".lua";
 
   std::filesystem::path entry = std::filesystem::path(scriptpath);
-
   if (std::filesystem::exists(entry)) {
     lua.script_file(scriptpath);
   } else {

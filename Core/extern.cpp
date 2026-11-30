@@ -82,8 +82,6 @@ uint32_t newposeindex = 0;
 
 std::deque<DamageLocation> LocalDamageLocations;
 
-std::unordered_map<uint32_t, BoneResult> BoneResultmapVector;
-
 bool textinputing;
 
 std::stringstream cmdlines;
@@ -102,6 +100,14 @@ uint32_t EntityMapEmptyIndex() {
 }
 
 uint32_t EntitySpawn(EntitySpawnInfo Entityinfo, bool OnlineSend) {
+  std::string scriptpath =
+      Global->GameFolder.string() + "/entities/" + Entityinfo.name + ".lua";
+  std::filesystem::path entry = std::filesystem::path(scriptpath);
+  if (!std::filesystem::exists(entry)) {
+    SDL_Log("No Entity named %s!", Entityinfo.name.c_str());
+    return uint32_t(-1);
+  }
+
   if (Global->IsOnline && OnlineSend && !IsServer) {
     if (!Entityinfo.SourcePlayer && Entityinfo.SourceEntityIndex == 0) {
       Entityinfo.SourcePlayer = true;
@@ -144,6 +150,7 @@ uint32_t EntitySpawn(EntitySpawnInfo Entityinfo, bool OnlineSend) {
     tempentity->EntityIndex = temp;
   }
 
+  tempentity->respawn = Entityinfo.Respawn;
   if (Entityinfo.hp != -255) tempentity->hp = Entityinfo.hp;
   tempentity->name = Entityinfo.name;
 

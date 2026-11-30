@@ -54,6 +54,7 @@ void serialize(S& s, EntitySpawnInfo& o) {
   s.value4b(o.State);
   s.value1b(o.SourceExists);
   s.value1b(o.SourcePlayer);
+  s.value1b(o.Respawn);
   s.value8b(o.SourceEntityIndex);
 }
 

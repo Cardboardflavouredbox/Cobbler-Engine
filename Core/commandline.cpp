@@ -251,7 +251,17 @@ void cmdprocess() {
           for (int i = 0; i < 3; i++)
             tempinfo.position[i] = LocalPlayer->position[i];
 
-          EntitySpawn(tempinfo, false);
+          tempinfo.Respawn = false;
+
+          uint32_t index = EntitySpawn(tempinfo, false);
+
+          if (index == uint32_t(-1)) {
+            cmdlines << "No such Entity Exists!\n";
+          } else {
+            cmdlines << ("Spawned " + arg2 + " with the index of " +
+                         std::to_string(index) + "\n");
+          }
+
           break;
         }
       }

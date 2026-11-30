@@ -128,7 +128,7 @@ void ModelGroupsethitboxes(Entity* entity) {
           glm::vec3 checkpos = pos;
 
           pos = checkpos;
-          BoneResult* boneresult = &BoneResultmapVector[index];
+          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
 
           pos *= bone.restpose.scale;
           pos = bone.restpose.rot * pos;
@@ -165,7 +165,7 @@ void ModelGroupsethitboxes(Entity* entity) {
             glDisable(GL_DEPTH_TEST);
             glBegin(GL_LINES);
 
-            BoneResult* boneresult = &BoneResultmapVector[index];
+            BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
             glColor4f(1, 1, 1, 1);
             glm::vec3 pos = boneresult->head;
 
@@ -180,7 +180,7 @@ void ModelGroupsethitboxes(Entity* entity) {
             pos += modeltrans->position;
 
             glVertex3f(pos.x, pos.y, pos.z);
-            boneresult = &BoneResultmapVector[bone.parent];
+            boneresult = &modeltrans->BoneResultmapVector[bone.parent];
 
             pos = boneresult->head;
 

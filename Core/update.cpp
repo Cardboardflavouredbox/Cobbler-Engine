@@ -304,6 +304,8 @@ void RecieveNetData() {
                 GlobalNetworkStuff->UserIDs.insert(key);
                 GlobalNetworkStuff->PlayerNetStuff[key].PlayerEntity =
                     new Entity();
+                GlobalNetworkStuff->PlayerNetStuff[key].PlayerEntity->respawn =
+                    true;
                 GlobalNetworkStuff->PlayerNetStuff[key].PlayerEntity->setup(
                     key, "Arthur");
               } else {

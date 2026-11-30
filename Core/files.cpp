@@ -1341,6 +1341,8 @@ bool init() {
   LocalPlayer->teamindex = 0;
   LocalPlayer->EntityIndex = 0;
 
+  LocalPlayer->respawn = true;
+
   if (Global->IsOnline) {
     LocalPlayerNetData = new LocalEntityNetData();
   }
@@ -1348,6 +1350,7 @@ bool init() {
   GlobalNetworkStuff->RecvEntity = new Entity();
   GlobalNetworkStuff->RecvEntity->setup(0, Global->playerclass);
 
+  GlobalNetworkStuff->RecvEntity->respawn = true;
   GlobalNetworkStuff->RecvEntity->position = GetRespawnPoint(0);
   GlobalNetworkStuff->RecvEntity->Modelthing->visible = false;
   GlobalNetworkStuff->RecvEntity->teamindex = 0;

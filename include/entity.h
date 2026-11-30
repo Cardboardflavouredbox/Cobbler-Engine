@@ -35,6 +35,7 @@ struct EntitySpawnInfo {
   std::array<float, 2> direction;
   int teamindex;
   float hp = -255;
+  bool Respawn = false;
 
   bool SourceExists;
   bool SourcePlayer;

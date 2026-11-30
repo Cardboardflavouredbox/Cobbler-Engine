@@ -177,7 +177,8 @@ void LuaSet(sol::state* luathing) {
       &EntitySpawnInfo::velocityvec3, "State", &EntitySpawnInfo::State,
       "SourceExists", &EntitySpawnInfo::SourceExists, "SourcePlayer",
       &EntitySpawnInfo::SourcePlayer, "SourceEntityIndex",
-      &EntitySpawnInfo::SourceEntityIndex);
+      &EntitySpawnInfo::SourceEntityIndex, "Respawn",
+      &EntitySpawnInfo::Respawn);
 
   luathing->new_usertype<Modeltransform::action::actionpose>(
       "actionpose", sol::constructors<Modeltransform::action::actionpose()>(),

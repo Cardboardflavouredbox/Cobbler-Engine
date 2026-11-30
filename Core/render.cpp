@@ -208,7 +208,7 @@ BoneResult applyboneactions(const uint32_t& bonecode,
 // apply animations of bones.
 void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
   for (auto& [code, bone] : modelgroup->Bonemap) {
-    BoneResult* boneresult = &BoneResultmapVector[code];
+    BoneResult* boneresult = &modeltrans->BoneResultmapVector[code];
     boneresult->head = bone.head;
     boneresult->rot = glm::quat(1, 0, 0, 0);
     boneresult->scale = glm::vec3(1);
@@ -240,7 +240,7 @@ void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
   }
 
   for (auto& [code, bone] : modelgroup->Bonemap) {
-    BoneResultmapVector[code] =
+    modeltrans->BoneResultmapVector[code] =
         applyboneactions(code, bone, actions, modelgroup);
   }
 }
@@ -277,7 +277,6 @@ void renderModelGroup(Modeltransform* modeltrans,
       }
     }
   }
-  BoneResultmapVector.clear();
   for (const auto& namething : modelgroupname) {
     if (ModelGroupMap.contains(namething)) {
       ModelGroupClass* modelgroup = &ModelGroupMap[namething];
@@ -380,7 +379,8 @@ void renderModelGroup(Modeltransform* modeltrans,
               glm::mat4 restmat = transtomatrix(
                   bone->restpose.pos, bone->restpose.scale, bone->restpose.rot);
 
-              BoneResult* boneresult = &BoneResultmapVector[Bonecodevec[i]];
+              BoneResult* boneresult =
+                  &modeltrans->BoneResultmapVector[Bonecodevec[i]];
 
               int index = i;
 
@@ -485,7 +485,8 @@ void renderModelGroup(Modeltransform* modeltrans,
 
                     bonecode = model->points[model->faces[j].point[k]].bone;
 
-                    BoneResult* boneresult = &BoneResultmapVector[bonecode];
+                    BoneResult* boneresult =
+                        &modeltrans->BoneResultmapVector[bonecode];
 
                     ModelGroupClass::Bone* bone =
                         &modelgroup->Bonemap[bonecode];
