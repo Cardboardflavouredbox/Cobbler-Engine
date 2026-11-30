@@ -299,7 +299,6 @@ struct ExplosionParticle : Particle {
 
 struct RayParticle : Particle {
   float length = -1, t = 0;
-  glm::vec3 realposition;
   void setup(uint32_t Index) {
     t = 0;
     length = -1;
@@ -309,38 +308,15 @@ struct RayParticle : Particle {
   }
   RayParticle(uint32_t Index) { setup(Index); }
   void update() {
-    if (SourceEntity != NULL) {
-      glm::vec3 temp(0);
-
-      if (LocalPlayer == SourceEntity) {
-        temp = position;
-      } else {
-      }
-
-      glm::vec3 lookat;
-      lookat.x = std::cos(glm::radians(SourceEntity->dir.x + 90.f)) *
-                 std::cos(glm::radians(SourceEntity->dir.y));
-      lookat.z = std::sin(glm::radians(SourceEntity->dir.y));
-      lookat.y = std::sin(glm::radians(SourceEntity->dir.x + 90.f)) *
-                 std::cos(glm::radians(SourceEntity->dir.y));
-
-      glm::quat rotthing = glm::quatLookAt(lookat, glm::vec3(0, 0, 1));
-
-      temp = rotthing * temp;
-
-      temp += SourceEntity->position;
-      temp.z += SourceEntity->cameraoffset;
-      realposition = temp;
-    }
-
     if (length < 0) {
-      length = glm::distance(realposition, direction);
+      length = glm::distance(position, direction);
     }
+
     t += 180.f * updatedeltaTime / length;
     if (t >= 1) {
       ParticledeleteQueue.push(ParticleIndex);
 
-      glm::vec3 dirthing = -glm::normalize(direction - realposition) * 24.f;
+      glm::vec3 dirthing = -glm::normalize(direction - position) * 24.f;
 
       for (int i = 0; i < int(randomnumber(mtwister) / 8); i++) {
         glm::vec3 randomspread =
@@ -364,13 +340,12 @@ struct RayParticle : Particle {
   void render() {
     switch (Settings->graphicsmode) {
       case OpenGL1: {
-        glm::quat quatthing =
-            glm::quatLookAt(Camera->pos - realposition,
-                            glm::normalize(direction - realposition));
+        glm::quat quatthing = glm::quatLookAt(
+            Camera->pos - position, glm::normalize(direction - position));
         float t2 = t - 4.f / length;
         if (t2 < 0) t2 = 0;
-        glm::vec3 temp = glm::mix(realposition, direction, t2);
-        glm::vec3 temp2 = glm::mix(realposition, direction, t);
+        glm::vec3 temp = glm::mix(position, direction, t2);
+        glm::vec3 temp2 = glm::mix(position, direction, t);
 
         glDisable(GL_TEXTURE_2D);
         glm::vec3 quad[4];
@@ -407,9 +382,8 @@ struct RayParticle : Particle {
             Global->perspectivematrix *
             glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
 
-        glm::quat quatthing =
-            glm::quatLookAt(Camera->pos - realposition,
-                            glm::normalize(direction - realposition));
+        glm::quat quatthing = glm::quatLookAt(
+            Camera->pos - position, glm::normalize(direction - position));
 
         glm::mat4 rotationmat = glm::toMat4(quatthing);
 
@@ -432,8 +406,8 @@ struct RayParticle : Particle {
         float t2 = t - 4.f / length;
         if (t2 < 0) t2 = 0;
 
-        glm::vec3 temp = glm::mix(realposition, direction, t2);
-        glm::vec3 temp2 = glm::mix(realposition, direction, t);
+        glm::vec3 temp = glm::mix(position, direction, t2);
+        glm::vec3 temp2 = glm::mix(position, direction, t);
 
         glUniform3f(glGetUniformLocation(shadertemp, "origin"), temp.x, temp.y,
                     temp.z);

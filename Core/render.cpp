@@ -263,15 +263,18 @@ void renderModelGroup(Modeltransform* modeltrans,
   for (int i = 0; i < modeltrans->actions.size(); i++) {
     uint32_t poseindex = modeltrans->actions[i].pose.posecode.front();
 
-    modeltrans->actions[i].frame +=
-        deltatime * 24 * modeltrans->actions[i].speed;
-    if ((float)AnimMap[poseindex].animstartend[0] ==
-        (float)AnimMap[poseindex].animstartend[1]) {
-      modeltrans->actions[i].frame = (float)AnimMap[poseindex].animstartend[0];
-    } else {
-      modeltrans->actions[i].actiondone =
-          (modeltrans->actions[i].frame >=
-           (float)AnimMap[poseindex].animstartend[1]);
+    if (!Global->pause || Global->IsOnline) {
+      modeltrans->actions[i].frame +=
+          deltatime * 24 * modeltrans->actions[i].speed;
+      if ((float)AnimMap[poseindex].animstartend[0] ==
+          (float)AnimMap[poseindex].animstartend[1]) {
+        modeltrans->actions[i].frame =
+            (float)AnimMap[poseindex].animstartend[0];
+      } else {
+        modeltrans->actions[i].actiondone =
+            (modeltrans->actions[i].frame >=
+             (float)AnimMap[poseindex].animstartend[1]);
+      }
     }
   }
   BoneResultmapVector.clear();

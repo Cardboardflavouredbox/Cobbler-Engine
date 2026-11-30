@@ -101,8 +101,47 @@ glm::quat setquatfromdir(glm::vec3 dir) {
          glm::quatLookAt(glm::vec3(0, 1, 0), glm::vec3(0, 0, -1));
 }
 
-void HitScanAttack(Entity* entity, float damage, float xrot = 0.f,
-                   float yrot = 0.f) {
+void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
+                   float xrot = 0.f, float yrot = 0.f) {
+  ModelGroupClass::Bone* bone = NULL;
+  for (const auto& namething : entity->Modelthing->names) {
+    if (ModelGroupMap.contains(namething)) {
+      ModelGroupClass* modelgroup = &ModelGroupMap[namething];
+      if (modelgroup->Bonemap.contains(bonecode)) {
+        bone = &modelgroup->Bonemap[bonecode];
+        break;
+      }
+    }
+  }
+
+  glm::vec3 pos;
+  if (bone != NULL) {
+    pos = bone->tail;
+
+    BoneResult* boneresult = &BoneResultmapVector[bonecode];
+
+    pos *= bone->restpose.scale;
+    pos = bone->restpose.rot * pos;
+    pos += bone->restpose.pos;
+
+    pos -= bone->head;
+
+    pos = boneresult->rot * pos;
+    pos *= boneresult->scale;
+
+    pos += boneresult->head;
+
+    pos = glm::angleAxis(glm::radians(entity->Modelthing->lookdir.x),
+                         glm::vec3(0, 0, 1)) *
+          pos;
+
+    pos *= entity->Modelthing->size;
+    pos = entity->Modelthing->rot * pos;
+
+    pos += entity->Modelthing->position;
+  } else {
+    pos = entity->position;
+  }
   glm::vec3 targetdir;
   if (entity == LocalPlayer) {
     glm::vec3 ray[2];
@@ -117,7 +156,7 @@ void HitScanAttack(Entity* entity, float damage, float xrot = 0.f,
 
     targetdir = Camera->lookat - Camera->pos;
     targetdir *= tempresult.dist;
-    targetdir += Camera->pos - entity->position;
+    targetdir += Camera->pos - pos;
   } else {
     targetdir = setvec3dir(entity->dir);
   }
@@ -130,10 +169,10 @@ void HitScanAttack(Entity* entity, float damage, float xrot = 0.f,
   targetdir = glm::angleAxis(glm::radians(yrot), right) * targetdir;
 
   glm::vec3 ray[2];
-  ray[0] = entity->position;
+  ray[0] = pos;
   ray[1] = targetdir;
   ray[1] *= 128.f;
-  ray[1] += entity->position;
+  ray[1] += pos;
 
   // uint32_t lightindex = LightMapEmptyIndex();
   // Lights[lightindex] = new TempLight(lightindex, 0.125f);
@@ -174,10 +213,10 @@ void HitScanAttack(Entity* entity, float damage, float xrot = 0.f,
 
   dir = glm::normalize(targetdir);
   dir *= resultthing.dist;
-  dir += entity->position;
+  dir += pos;
 
   ParticleSpawn(ParticleSpawnInfo{1,
-                                  {1 / 32.f, -1 / 112.f, 0},
+                                  {pos[0], pos[1], pos[2]},
                                   {dir[0], dir[1], dir[2]},
                                   true,
                                   false,
@@ -223,6 +262,7 @@ void Entity::setup(uint32_t Index, std::string path) {
   lua["RadiusDamage"] = RadiusDamage;
 
   lua["getposeindex"] = getposeindex;
+  lua["getboneindex"] = getboneindex;
 
   lua["LookdirToVec3"] = LookdirToVec3;
 
