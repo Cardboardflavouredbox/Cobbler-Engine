@@ -69,6 +69,7 @@ set(CORE_SOURCES
     Core/netconnect.cpp
     Core/particles.cpp
     Core/luathing.cpp
+    Core/ragdoll.cpp
     UI/g_ui_index.cpp
     UI/g_ui.cpp
 )

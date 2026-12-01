@@ -26,10 +26,11 @@ struct Ragdoll {
   Modeltransform* Modelthing;
 
   struct RagdollBone {
-    glm::vec3 normal;
+    float bonelength;
+    glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0);
   };
 
-  std::unordered_map<uint32_t, RagdollBone> Bone;
+  std::unordered_map<uint32_t, RagdollBone> Bones;
 
   ~Ragdoll() {
     if (Modelthing != NULL) delete (Modelthing);
@@ -41,4 +42,5 @@ LIB_API extern std::queue<uint32_t> RagdolldeleteQueue;
 
 extern "C" {
 LIB_API void RagdollSpawn(Entity* SourceEntity);
+LIB_API void UpdateRagdoll(Ragdoll* ragdoll);
 }

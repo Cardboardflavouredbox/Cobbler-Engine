@@ -16,7 +16,6 @@
 // #include <vulkan/vulkan_raii.hpp>
 
 #include "model.h"
-#include "ragdoll.h"
 
 #ifdef _WIN32
 #ifdef DLLEXPORT
@@ -103,7 +102,7 @@ extern "C" {
 LIB_API void renderModelGroup(Modeltransform* modeltrans,
                               const std::vector<std::string>& modelgroupname,
                               bool isUI, float deltatime,
-                              Ragdoll* ragdoll = NULL);
+                              bool IsRagdoll = false);
 
 LIB_API void DrawLine(unsigned char color, glm::vec3 rawvectors[]);
 

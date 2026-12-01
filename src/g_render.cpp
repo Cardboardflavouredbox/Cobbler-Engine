@@ -117,8 +117,7 @@ void render2DUI() {
   }
 }
 
-void ModelGroupsethitboxes(Entity* entity) {
-  Modeltransform* modeltrans = entity->Modelthing;
+void ModelGroupsethitboxes(Modeltransform* modeltrans) {
   for (auto& modelname : modeltrans->names) {
     if (ModelGroupMap.contains(modelname)) {
       ModelGroupClass* modelgroup = &ModelGroupMap[modelname];
@@ -208,14 +207,14 @@ void ModelGroupsethitboxes(Entity* entity) {
 
 void renderRagdoll() {
   for (const auto& [index, ragdoll] : Ragdolls) {
+    UpdateRagdoll(ragdoll);
     float radius = ragdoll->radius;
     glm::vec3 pos = ragdoll->position;
     pos.z += radius;
     if (frustumcheck(pos, radius * 2.f)) {
       renderModelGroup(ragdoll->Modelthing, ragdoll->Modelthing->names, false,
-                       renderdeltaTime, ragdoll);
+                       renderdeltaTime, true);
     }
-    // ModelGroupsethitboxes(entity);
   }
 }
 
@@ -242,7 +241,7 @@ void renderEntity() {
       renderModelGroup(entity->Modelthing, entity->Modelthing->names, false,
                        entity->deltatimelocal + renderdeltaTime);
     }
-    ModelGroupsethitboxes(entity);
+    ModelGroupsethitboxes(entity->Modelthing);
   }
 }
 
