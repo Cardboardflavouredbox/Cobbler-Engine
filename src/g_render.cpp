@@ -15,6 +15,7 @@
 #include "model.h"
 #include "networkextern.h"
 #include "pi.h"
+#include "ragdoll.h"
 #include "render.h"
 #include "rendermath.h"
 #include "screen.h"
@@ -205,6 +206,19 @@ void ModelGroupsethitboxes(Entity* entity) {
   }
 }
 
+void renderRagdoll() {
+  for (const auto& [index, ragdoll] : Ragdolls) {
+    float radius = ragdoll->radius;
+    glm::vec3 pos = ragdoll->position;
+    pos.z += radius;
+    if (frustumcheck(pos, radius * 2.f)) {
+      renderModelGroup(ragdoll->Modelthing, ragdoll->Modelthing->names, false,
+                       renderdeltaTime, ragdoll);
+    }
+    // ModelGroupsethitboxes(entity);
+  }
+}
+
 void renderEntity() {
   std::queue<Entity*> entityque;
   for (const auto& [index, entity] : Entities) {
@@ -343,6 +357,7 @@ void openglrender() {
 
     renderProps();
     renderEntity();
+    renderRagdoll();
 
     renderParticles();
 
@@ -427,6 +442,7 @@ void openglrender() {
 
     renderProps();
     renderEntity();
+    renderRagdoll();
 
     renderParticles();
 

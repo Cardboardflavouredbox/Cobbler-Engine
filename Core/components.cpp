@@ -56,6 +56,7 @@ void componentsupdate() {
       } else {
         EntitydeleteQueue.push(entity->EntityIndex);
       }
+      entity->luaDeath();
     } else {
       entity->respawned = false;
       EntityMove(entity);

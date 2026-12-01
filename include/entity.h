@@ -1,7 +1,5 @@
 #pragma once
 
-#include <model.h>
-
 #include <array>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -9,6 +7,8 @@
 #include <queue>
 #include <string>
 #include <vector>
+
+#include "model.h"
 #define SOL_ALL_SAFETIES_ON 1
 #include <sol/sol.hpp>
 
@@ -56,7 +56,7 @@ struct S2CPlayerInfo {  // Server to Client player info
 
 struct Entity {
   sol::state lua;
-  sol::protected_function luaupdate, lualateupdate, luainput;
+  sol::protected_function luaupdate, lualateupdate, luainput, luaDeath;
 
   uint32_t EntityIndex;
   std::string name;
@@ -86,7 +86,7 @@ struct Entity {
   Modeltransform* Modelthing;
   LIB_API void setup(uint32_t Index, std::string path);
 
-  virtual ~Entity() {
+  ~Entity() {
     if (Modelthing != NULL) delete (Modelthing);
   }
 };

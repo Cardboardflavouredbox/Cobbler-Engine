@@ -32,6 +32,7 @@
 #include "netconnect.h"
 #include "network.h"
 #include "networkextern.h"
+#include "ragdoll.h"
 #include "render.h"
 #include "settings.h"
 #include "ui.h"
@@ -1524,6 +1525,11 @@ void quit() {
       delete (i.second.front());
       i.second.pop();
     }
+  }
+
+  // free Ragdolls.
+  for (auto& i : Ragdolls) {
+    delete (i.second);
   }
 
   // free PlayerNetStuff

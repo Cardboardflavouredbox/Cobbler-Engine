@@ -19,6 +19,7 @@
 #include "networkextern.h"
 #include "particles.h"
 #include "player.h"
+#include "ragdoll.h"
 #include "render.h"
 #include "settings.h"
 #include "ui.h"
@@ -86,6 +87,22 @@ bool textinputing;
 
 std::stringstream cmdlines;
 std::string cmdcurrentinput;
+
+std::map<uint32_t, Ragdoll*> Ragdolls;
+
+std::queue<uint32_t> RagdolldeleteQueue;
+
+uint32_t RagdollMapEmptyIndex() {
+  if (!Ragdolls.contains(0)) {
+    return 0;
+  }
+  uint32_t i = 1;
+  while (i != 0) {
+    if (!Ragdolls.contains(i)) return i;
+    i++;
+  }
+  return 0;
+}
 
 uint32_t EntityMapEmptyIndex() {
   if (!Entities.contains(0)) {
@@ -299,6 +316,21 @@ uint32_t LightMapEmptyIndex() {
 glm::vec3 GetRespawnPoint(int teamindex) {
   return GlobalMapStuff
       ->SpawnPoints[(teamindex % int(GlobalMapStuff->SpawnPoints.size()))];
+}
+
+void RagdollSpawn(Entity* SourceEntity) {
+  Ragdoll* ragdoll = new Ragdoll();
+  ragdoll->cameraoffset = SourceEntity->cameraoffset;
+  ragdoll->gravity = SourceEntity->gravity;
+  ragdoll->position = SourceEntity->position;
+  ragdoll->radius =
+      SourceEntity->hitboxradius + SourceEntity->hitboxlength / 2.f;
+  ragdoll->velocityvec3 = SourceEntity->velocityvec3;
+  ragdoll->weight = SourceEntity->weight;
+  ragdoll->SourceEntity = SourceEntity;
+  ragdoll->Modelthing = new Modeltransform(*SourceEntity->Modelthing);
+  uint32_t index = RagdollMapEmptyIndex();
+  Ragdolls[index] = ragdoll;
 }
 
 void ParticleSpawn(ParticleSpawnInfo Particleinfo, bool OnlineSend) {

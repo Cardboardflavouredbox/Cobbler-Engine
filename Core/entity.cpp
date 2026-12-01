@@ -13,6 +13,7 @@
 #include "networkextern.h"
 #include "physics.h"
 #include "pi.h"
+#include "ragdoll.h"
 #include "render.h"
 
 // Entities map. Contains all the npc Entities.
@@ -116,21 +117,9 @@ void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
 
   glm::vec3 pos;
   if (bone != NULL) {
-    pos = bone->tail;
-
     BoneResult* boneresult = &entity->Modelthing->BoneResultmapVector[bonecode];
 
-    pos *= bone->restpose.scale;
-    pos = bone->restpose.rot * pos;
-    pos += bone->restpose.pos;
-
-    pos -= bone->head;
-
-    pos = boneresult->rot * pos;
-    pos *= boneresult->scale;
-
-    pos += boneresult->head;
-
+    pos = boneresult->tail;
     pos = glm::angleAxis(glm::radians(entity->Modelthing->lookdir.x),
                          glm::vec3(0, 0, 1)) *
           pos;
@@ -269,6 +258,8 @@ void Entity::setup(uint32_t Index, std::string path) {
   lua["HitScanAttack"] = HitScanAttack;
   lua["MeleeAttack"] = MeleeAttack;
 
+  lua["RagdollSpawn"] = RagdollSpawn;
+
   std::string scriptpath =
       Global->GameFolder.string() + "/entities/" + path + ".lua";
 
@@ -298,5 +289,6 @@ void Entity::setup(uint32_t Index, std::string path) {
 
   luaupdate = lua["luaupdate"];
   lualateupdate = lua["lualateupdate"];
+  luaDeath = lua["luaDeath"];
   luainput = lua["luainput"];
 }

@@ -73,7 +73,7 @@ LIB_API uint32_t getboneindex(const std::string& name);
 LIB_API extern std::unordered_map<std::string, ModelGroupClass> ModelGroupMap;
 
 struct BoneResult {
-  glm::vec3 head = glm::vec3(0), scale = glm::vec3(1);
+  glm::vec3 head = glm::vec3(0), tail = glm::vec3(0), scale = glm::vec3(1);
   glm::quat rot = glm::quat(1, 0, 0, 0);
   bool check = false;
 };

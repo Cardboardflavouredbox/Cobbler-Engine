@@ -202,46 +202,97 @@ BoneResult applyboneactions(const uint32_t& bonecode,
     boneresult.head += axisquat * (poseresultthing.pos * bone->restpose.scale);
     boneindex = bone->parent;
   }
+
+  boneresult.tail = inputbone.tail;
+
+  boneresult.tail *= inputbone.restpose.scale;
+  boneresult.tail = inputbone.restpose.rot * boneresult.tail;
+  boneresult.tail += inputbone.restpose.pos;
+
+  boneresult.tail -= inputbone.head;
+
+  boneresult.tail = boneresult.rot * boneresult.tail;
+  boneresult.tail *= boneresult.scale;
+
+  boneresult.tail += boneresult.head;
+
   return boneresult;
 }
 
-// apply animations of bones.
-void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
-  for (auto& [code, bone] : modelgroup->Bonemap) {
-    BoneResult* boneresult = &modeltrans->BoneResultmapVector[code];
-    boneresult->head = bone.head;
-    boneresult->rot = glm::quat(1, 0, 0, 0);
-    boneresult->scale = glm::vec3(1);
+glm::quat clampQuatAngle(glm::quat q, float radianmax) {
+  q = glm::normalize(q);
+
+  if (q.w < 0.0f) {
+    q = -q;
   }
 
-  std::vector<actionapplystruct> actions;
+  float angle = glm::angle(q);
+  if (angle > radianmax) {
+    glm::vec3 axis = glm::axis(q);
+    return glm::angleAxis(radianmax, axis);
+  }
+  return q;
+}
 
-  for (auto& action : modeltrans->actions) {
-    auto& actionposething = action.pose;
-
-    actionapplystruct actionresult;
-
-    if (actionposething.lerpamount == std::floorf(actionposething.lerpamount)) {
-      actionresult.actioncode[0] =
-          actionposething.posecode[int(actionposething.lerpamount)];
-      actionresult.actioncode[1] = actionresult.actioncode[0];
-    } else {
-      actionresult.actioncode[0] =
-          actionposething.posecode[int(actionposething.lerpamount)];
-      actionresult.actioncode[1] =
-          actionposething.posecode[int(actionposething.lerpamount) + 1];
-      actionresult.lerpamount =
-          actionposething.lerpamount - std::floorf(actionposething.lerpamount);
+// apply animations of bones.
+void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup,
+                     Ragdoll* ragdoll) {
+  if (ragdoll == NULL) {  // no ragdolls
+    for (auto& [code, bone] : modelgroup->Bonemap) {
+      BoneResult* boneresult = &modeltrans->BoneResultmapVector[code];
+      boneresult->head = bone.head;
+      boneresult->tail = bone.tail;
+      boneresult->rot = glm::quat(1, 0, 0, 0);
+      boneresult->scale = glm::vec3(1);
     }
 
-    actionresult.frame = action.frame;
+    std::vector<actionapplystruct> actions;
 
-    actions.push_back(actionresult);
-  }
+    for (auto& action : modeltrans->actions) {
+      auto& actionposething = action.pose;
 
-  for (auto& [code, bone] : modelgroup->Bonemap) {
-    modeltrans->BoneResultmapVector[code] =
-        applyboneactions(code, bone, actions, modelgroup);
+      actionapplystruct actionresult;
+
+      if (actionposething.lerpamount ==
+          std::floorf(actionposething.lerpamount)) {
+        actionresult.actioncode[0] =
+            actionposething.posecode[int(actionposething.lerpamount)];
+        actionresult.actioncode[1] = actionresult.actioncode[0];
+      } else {
+        actionresult.actioncode[0] =
+            actionposething.posecode[int(actionposething.lerpamount)];
+        actionresult.actioncode[1] =
+            actionposething.posecode[int(actionposething.lerpamount) + 1];
+        actionresult.lerpamount = actionposething.lerpamount -
+                                  std::floorf(actionposething.lerpamount);
+      }
+
+      actionresult.frame = action.frame;
+
+      actions.push_back(actionresult);
+    }
+
+    for (auto& [code, bone] : modelgroup->Bonemap) {
+      modeltrans->BoneResultmapVector[code] =
+          applyboneactions(code, bone, actions, modelgroup);
+    }
+  } else {  // ragdolls
+    for (auto& [code, bone] : modelgroup->Bonemap) {
+      BoneResult* boneresult = &modeltrans->BoneResultmapVector[code];
+
+      glm::vec3 resultnormal =
+          glm::normalize(boneresult->head - boneresult->tail);
+
+      glm::quat tempquat = glm::rotation(resultnormal, glm::vec3(0, 0, -1));
+
+      tempquat = clampQuatAngle(tempquat, glm::radians(15.f));
+
+      glm::vec3 pos = boneresult->tail - boneresult->head;
+
+      pos = tempquat * pos;
+
+      boneresult->tail = pos + boneresult->head;
+    }
   }
 }
 
@@ -259,21 +310,23 @@ glm::mat4 transtomatrix(const glm::vec3& pos, const glm::vec3& scale,
 // renders modelgroup.
 void renderModelGroup(Modeltransform* modeltrans,
                       const std::vector<std::string>& modelgroupname, bool isUI,
-                      float deltatime) {
-  for (int i = 0; i < modeltrans->actions.size(); i++) {
-    uint32_t poseindex = modeltrans->actions[i].pose.posecode.front();
+                      float deltatime, Ragdoll* ragdoll) {
+  if (ragdoll == NULL) {
+    for (int i = 0; i < modeltrans->actions.size(); i++) {
+      uint32_t poseindex = modeltrans->actions[i].pose.posecode.front();
 
-    if (!Global->pause || Global->IsOnline) {
-      modeltrans->actions[i].frame +=
-          deltatime * 24 * modeltrans->actions[i].speed;
-      if ((float)AnimMap[poseindex].animstartend[0] ==
-          (float)AnimMap[poseindex].animstartend[1]) {
-        modeltrans->actions[i].frame =
-            (float)AnimMap[poseindex].animstartend[0];
-      } else {
-        modeltrans->actions[i].actiondone =
-            (modeltrans->actions[i].frame >=
-             (float)AnimMap[poseindex].animstartend[1]);
+      if (!Global->pause || Global->IsOnline) {
+        modeltrans->actions[i].frame +=
+            deltatime * 24 * modeltrans->actions[i].speed;
+        if ((float)AnimMap[poseindex].animstartend[0] ==
+            (float)AnimMap[poseindex].animstartend[1]) {
+          modeltrans->actions[i].frame =
+              (float)AnimMap[poseindex].animstartend[0];
+        } else {
+          modeltrans->actions[i].actiondone =
+              (modeltrans->actions[i].frame >=
+               (float)AnimMap[poseindex].animstartend[1]);
+        }
       }
     }
   }
@@ -291,7 +344,7 @@ void renderModelGroup(Modeltransform* modeltrans,
           lookdir.y = 1;
         }
 
-        modelapplybones(modeltrans, modelgroup);
+        modelapplybones(modeltrans, modelgroup, ragdoll);
 
         switch (Settings->graphicsmode) {
           case OpenGL4:
