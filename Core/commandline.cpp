@@ -8,6 +8,7 @@
 #include "netconnect.h"
 #include "network.h"
 #include "networkextern.h"
+#include "ragdoll.h"
 #include "settings.h"
 
 // enums for arguements.
@@ -23,6 +24,7 @@ enum cmdenums {
   DisconnectClient,       // Disconnects Client.
   SetIsDebug,             // Sets Debug.
   SpawnEntityCommand,     // Spawns Entity
+  SpawnRagdollCommand,    // Spawns Ragdoll
   CMDQuit                 // Quits game
 };
 
@@ -57,6 +59,9 @@ const std::unordered_map<std::string, cmdenums> stringtoenums = {
     {"disconnect", DisconnectClient},
     {"d", SetIsDebug},
     {"debug", SetIsDebug},
+    {"Ragdoll", SpawnRagdollCommand},
+    {"RagDoll", SpawnRagdollCommand},
+    {"ragdoll", SpawnRagdollCommand},
     {"Spawn", SpawnEntityCommand},
     {"spawn", SpawnEntityCommand},
     {"quit", CMDQuit},
@@ -233,6 +238,10 @@ void cmdprocess() {
         }
         case DisconnectClient: {
           NetDisconnect();
+          break;
+        }
+        case SpawnRagdollCommand: {
+          RagdollSpawn(LocalPlayer);
           break;
         }
         case SpawnEntityCommand: {

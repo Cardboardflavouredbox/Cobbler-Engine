@@ -207,7 +207,6 @@ void ModelGroupsethitboxes(Modeltransform* modeltrans) {
 
 void renderRagdoll() {
   for (const auto& [index, ragdoll] : Ragdolls) {
-    if (!Global->pause || Global->IsOnline) UpdateRagdoll(ragdoll);
     float radius = ragdoll->radius;
     glm::vec3 pos = ragdoll->position;
     pos.z += radius;
@@ -215,18 +214,6 @@ void renderRagdoll() {
       renderModelGroup(ragdoll->Modelthing, ragdoll->Modelthing->names, false,
                        renderdeltaTime, true);
     }
-    if (ragdoll->lifetime <= 0) {
-      RagdolldeleteQueue.push(index);
-    }
-  }
-
-  while (!RagdolldeleteQueue.empty()) {
-    uint32_t index = RagdolldeleteQueue.front();
-    RagdolldeleteQueue.pop();
-
-    delete (Ragdolls[index]);
-
-    Ragdolls.erase(index);
   }
 }
 

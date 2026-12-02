@@ -8,6 +8,7 @@
 #include "networkextern.h"
 #include "particles.h"
 #include "physics.h"
+#include "ragdoll.h"
 #include "ui.h"
 
 // components that are called after update but before render
@@ -92,5 +93,20 @@ void componentsupdate() {
   // call light updates
   for (auto& i : Lights) {
     i.second->update();
+  }
+
+  for (const auto& [index, ragdoll] : Ragdolls) {
+    UpdateRagdoll(ragdoll);
+    if (ragdoll->lifetime <= 0) {
+      RagdolldeleteQueue.push(index);
+    }
+  }
+  while (!RagdolldeleteQueue.empty()) {
+    uint32_t index = RagdolldeleteQueue.front();
+    RagdolldeleteQueue.pop();
+
+    delete (Ragdolls[index]);
+
+    Ragdolls.erase(index);
   }
 }
