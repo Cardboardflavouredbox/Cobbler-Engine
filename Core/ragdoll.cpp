@@ -253,7 +253,6 @@ void applyboneragdoll(const uint32_t& bonecode, ModelGroupClass* modelgroup,
 }
 
 void UpdateRagdoll(Ragdoll* ragdoll) {
-  SDL_Log("START");
   for (auto& [code, bone] : ragdoll->Modelthing->BoneResultmapVector) {
     bone.check = false;
   }
@@ -291,7 +290,6 @@ void UpdateRagdoll(Ragdoll* ragdoll) {
   ragdoll->position += accpos;
 
   ragdoll->lifetime -= updatedeltaTime;
-  SDL_Log("END");
 }
 
 uint32_t RagdollMapEmptyIndex() {
