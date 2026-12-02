@@ -207,7 +207,7 @@ void ModelGroupsethitboxes(Modeltransform* modeltrans) {
 
 void renderRagdoll() {
   for (const auto& [index, ragdoll] : Ragdolls) {
-    UpdateRagdoll(ragdoll);
+    if (!Global->pause || Global->IsOnline) UpdateRagdoll(ragdoll);
     float radius = ragdoll->radius;
     glm::vec3 pos = ragdoll->position;
     pos.z += radius;
