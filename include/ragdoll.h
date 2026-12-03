@@ -26,7 +26,8 @@ struct Ragdoll {
   Modeltransform* Modelthing;
 
   struct RagdollBone {
-    float bonelength;
+    float bonelength, bonelife = 0.f;
+    glm::quat parenttochildrot;
     glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0);
   };
 

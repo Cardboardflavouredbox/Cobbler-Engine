@@ -161,44 +161,41 @@ void ModelGroupsethitboxes(Modeltransform* modeltrans) {
             }
             glEnd();
           }
-          if (bone.parent != uint32_t(-1)) {
-            glDisable(GL_DEPTH_TEST);
-            glBegin(GL_LINES);
+          glDisable(GL_DEPTH_TEST);
+          glBegin(GL_LINES);
 
-            BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
-            glColor4f(1, 1, 1, 1);
-            glm::vec3 pos = boneresult->head;
+          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
+          glColor4f(1, 1, 1, 1);
+          glm::vec3 pos = boneresult->head;
 
-            pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                                 glm::vec3(0, 0, 1)) *
-                  pos;
+          pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
+                               glm::vec3(0, 0, 1)) *
+                pos;
 
-            pos = modeltrans->rot * pos;
-            pos.x *= modeltrans->size.x;
-            pos.y *= modeltrans->size.y;
-            pos.z *= modeltrans->size.z;
-            pos += modeltrans->position;
+          pos = modeltrans->rot * pos;
+          pos.x *= modeltrans->size.x;
+          pos.y *= modeltrans->size.y;
+          pos.z *= modeltrans->size.z;
+          pos += modeltrans->position;
 
-            glVertex3f(pos.x, pos.y, pos.z);
-            boneresult = &modeltrans->BoneResultmapVector[bone.parent];
+          glVertex3f(pos.x, pos.y, pos.z);
 
-            pos = boneresult->head;
+          pos = boneresult->tail;
 
-            pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                                 glm::vec3(0, 0, 1)) *
-                  pos;
+          pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
+                               glm::vec3(0, 0, 1)) *
+                pos;
 
-            pos = modeltrans->rot * pos;
-            pos.x *= modeltrans->size.x;
-            pos.y *= modeltrans->size.y;
-            pos.z *= modeltrans->size.z;
-            pos += modeltrans->position;
+          pos = modeltrans->rot * pos;
+          pos.x *= modeltrans->size.x;
+          pos.y *= modeltrans->size.y;
+          pos.z *= modeltrans->size.z;
+          pos += modeltrans->position;
 
-            glVertex3f(pos.x, pos.y, pos.z);
+          glVertex3f(pos.x, pos.y, pos.z);
 
-            glEnd();
-            glEnable(GL_DEPTH_TEST);
-          }
+          glEnd();
+          glEnable(GL_DEPTH_TEST);
         }
       }
     }
@@ -213,6 +210,31 @@ void renderRagdoll() {
     if (frustumcheck(pos, radius * 2.f)) {
       renderModelGroup(ragdoll->Modelthing, ragdoll->Modelthing->names, false,
                        renderdeltaTime, true);
+
+      if (Global->IsDebug && Settings->graphicsmode == OpenGL1) {
+        Modeltransform* modeltrans = ragdoll->Modelthing;
+        for (auto& [index, bone] : modeltrans->BoneResultmapVector) {
+          glDisable(GL_DEPTH_TEST);
+          glBegin(GL_LINES);
+
+          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
+          glColor4f(1, 1, 1, 1);
+          glm::vec3 pos = boneresult->head;
+
+          pos += modeltrans->position;
+
+          glVertex3f(pos.x, pos.y, pos.z);
+
+          pos = boneresult->tail;
+
+          pos += modeltrans->position;
+
+          glVertex3f(pos.x, pos.y, pos.z);
+
+          glEnd();
+          glEnable(GL_DEPTH_TEST);
+        }
+      }
     }
   }
 }
@@ -308,7 +330,8 @@ void softwarerender() {
   // SDL_UnlockSurface(RendererGlobal->SRstuff->render_target);
 
   // // Screen size and position stuff
-  // int w = Global->windowx, h = Global->windowy, rtw = Settings->resolutionx,
+  // int w = Global->windowx, h = Global->windowy, rtw =
+  // Settings->resolutionx,
   //     rth = Settings->resolutiony;
   // int size = w / rtw;
   // if (size > h / rth) size = h / rth;
