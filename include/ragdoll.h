@@ -26,9 +26,9 @@ struct Ragdoll {
   Modeltransform* Modelthing;
 
   struct RagdollBone {
-    float bonelength, bonelife = 0.f;
-    bool isanewbone = false;
-    glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0);
+    float bonelength;
+    bool isanewbone = false, haschildren = false, tailcollided = false;
+    glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0), originalnormal;
   };
 
   std::unordered_map<uint32_t, RagdollBone> Bones;
