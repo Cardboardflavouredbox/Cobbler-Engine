@@ -28,7 +28,6 @@ struct Ragdoll {
   struct RagdollBone {
     float bonelength, bonelife = 0.f;
     bool isanewbone = false;
-    glm::quat parenttochildrot = glm::quat(1, 0, 0, 0);
     glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0);
   };
 

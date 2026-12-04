@@ -299,9 +299,14 @@ void applyboneragdoll(const uint32_t& bonecode, ModelGroupClass* modelgroup,
     BoneResult* parentresult =
         &ragdoll->Modelthing->BoneResultmapVector[parent];
 
-    glm::vec3 parentDir =
-        ragbone->parenttochildrot *
-        glm::normalize(parentresult->tail - parentresult->head);
+    glm::vec3 parentoriginDir =
+                  glm::normalize(parentresult->tail - parentresult->head),
+              parentboneoriginDir =
+                  glm::normalize(modelgroup->Bonemap[parent].tail -
+                                 modelgroup->Bonemap[parent].head);
+
+    glm::vec3 parentDir = glm::rotation(parentboneoriginDir, parentoriginDir) *
+                          glm::normalize(bone.tail - bone.head);
 
     glm::vec3 childDir = glm::normalize(boneresult->tail - boneresult->head);
 
@@ -313,11 +318,8 @@ void applyboneragdoll(const uint32_t& bonecode, ModelGroupClass* modelgroup,
       ragbone->tailvel += (parentDir * ragbone->bonelength + boneresult->head -
                            boneresult->tail) *
                           4.f * updatedeltaTime;
-      if (degrees > 60.f || ragbone->isanewbone) {
-        if (ragbone->isanewbone)
-          degrees *= -1;
-        else
-          degrees = 60.f - degrees;
+      if (degrees > 90.f) {
+        degrees = 90.f - degrees;
 
         parentDir = glm::angleAxis(glm::radians(degrees),
                                    getPerpendicularAxis(parentDir, childDir)) *
@@ -511,28 +513,6 @@ void RagdollSpawn(Entity* SourceEntity) {
 
   for (auto& [index, bone] : ragdoll->Modelthing->BoneResultmapVector) {
     ragdoll->Bones[index];
-  }
-
-  for (const auto& namething : ragdoll->Modelthing->names) {
-    if (ModelGroupMap.contains(namething) && namething != "") {
-      ModelGroupClass* modelgroup = &ModelGroupMap[namething];
-      for (auto& [code, bone] : ragdoll->Bones) {
-        if (modelgroup->Bonemap.contains(code)) {
-          uint32_t parent = modelgroup->Bonemap[code].parent;
-          if (parent != uint32_t(-1)) {
-            ragdoll->Bones[code].parenttochildrot =
-                glm::rotation(glm::normalize(modelgroup->Bonemap[parent].tail -
-                                             modelgroup->Bonemap[parent].head),
-                              glm::normalize(modelgroup->Bonemap[code].tail -
-                                             modelgroup->Bonemap[code].head));
-          } else {
-            bone.parenttochildrot = glm::quat(1, 0, 0, 0);
-          }
-        } else {
-          bone.parenttochildrot = glm::quat(1, 0, 0, 0);
-        }
-      }
-    }
   }
 
   float maxlen = 0.f;
