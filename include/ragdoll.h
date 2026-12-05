@@ -33,6 +33,9 @@ struct Ragdoll {
 
   std::unordered_map<uint32_t, RagdollBone> Bones;
 
+  ModelGroupClass* modelgroup;
+  std::vector<uint32_t> BoneDFSlist;
+
   ~Ragdoll() {
     if (Modelthing != NULL) delete (Modelthing);
   }
