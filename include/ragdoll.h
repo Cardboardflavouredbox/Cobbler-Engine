@@ -29,6 +29,9 @@ struct Ragdoll {
     float bonelength;
     bool isanewbone = false, haschildren = false, tailcollided = false;
     glm::vec3 headvel = glm::vec3(0), tailvel = glm::vec3(0), originalnormal;
+
+    glm::vec3 restDir = glm::vec3(0, 0, 1);
+    glm::quat restRot = glm::quat(1, 0, 0, 0);
   };
 
   std::unordered_map<uint32_t, RagdollBone> Bones;
