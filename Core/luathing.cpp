@@ -209,7 +209,8 @@ void LuaSet(sol::state* luathing) {
       "maxhp", &Entity::maxhp, "hp", &Entity::hp, "position", &Entity::position,
       "dir", &Entity::dir, "velocityvec3", &Entity::velocityvec3, "State",
       &Entity::State, "movevec2", &Entity::movevec2, "IsGrounded",
-      &Entity::IsGrounded);
+      &Entity::IsGrounded, "collisionpushaway", &Entity::collisionpushaway,
+      "SourceEntity", &Entity::SourceEntity);
 
   luathing->new_usertype<playerinputs>(
       "playerinputs", sol::constructors<playerinputs()>(), "lookdir",

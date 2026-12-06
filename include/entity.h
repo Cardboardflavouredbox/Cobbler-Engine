@@ -56,7 +56,8 @@ struct S2CPlayerInfo {  // Server to Client player info
 
 struct Entity {
   sol::state lua;
-  sol::protected_function luaupdate, lualateupdate, luainput, luaDeath;
+  sol::protected_function luaupdate, lualateupdate, luainput, luaDeath,
+      luacollided;
 
   uint32_t EntityIndex;
   std::string name;
@@ -69,7 +70,7 @@ struct Entity {
   unsigned char WeaponCount = 0;
 
   bool respawn = false, respawned = false;
-  bool invincible = false;
+  bool invincible = false, collisionpushaway = true;
   float deltatimelocal = 0;
   float hp, maxhp;
   float cameraoffset, cameraheadoffset;

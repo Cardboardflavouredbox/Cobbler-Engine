@@ -15,10 +15,11 @@
 void componentsupdatelate() {
   // call npc entity late updates
   for (auto& i : Entities) {
-    i.second->lualateupdate();
+    if (i.second->lualateupdate.valid()) i.second->lualateupdate();
   }
   for (auto& i : GlobalNetworkStuff->PlayerNetStuff) {
-    i.second.PlayerEntity->lualateupdate();
+    if (i.second.PlayerEntity->lualateupdate.valid())
+      i.second.PlayerEntity->lualateupdate();
   }
 
   // call particle late updates
@@ -43,7 +44,9 @@ void componentsupdate() {
   // call npc entity updates and EntityMove
 
   for (auto& [i, entity] : Entities) {
-    entity->luaupdate();
+    if (entity->luaupdate.valid()) {
+      entity->luaupdate();
+    }
 
     if (std::isnan(entity->position.x) || std::isnan(entity->position.y) ||
         std::isnan(entity->position.z))
@@ -57,7 +60,7 @@ void componentsupdate() {
       } else {
         EntitydeleteQueue.push(entity->EntityIndex);
       }
-      entity->luaDeath();
+      if (entity->luaDeath.valid()) entity->luaDeath();
     } else {
       entity->respawned = false;
       EntityMove(entity);
@@ -66,7 +69,8 @@ void componentsupdate() {
   }
   // call player entity updates and EntityMove
   for (auto& i : GlobalNetworkStuff->PlayerNetStuff) {
-    i.second.PlayerEntity->luaupdate();
+    if (i.second.PlayerEntity->luaupdate.valid())
+      i.second.PlayerEntity->luaupdate();
 
     if (i.second.PlayerEntity->hp <= 0) {
       i.second.PlayerEntity->hp = i.second.PlayerEntity->maxhp;

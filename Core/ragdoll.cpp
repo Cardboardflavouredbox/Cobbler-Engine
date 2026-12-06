@@ -374,7 +374,7 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
   ragbone->originalnormal = glm::normalize(boneresult->head - boneresult->tail);
 
   int dist =
-      int(glm::length(ragbone->headvel) * 32.f * updatedeltaTime / radius + 1);
+      int(glm::length(ragbone->headvel) * 8.f * updatedeltaTime / radius + 1);
 
   for (int i = 1; i <= dist; i++) {
     boneresult->head += ragbone->headvel * (updatedeltaTime / dist);
@@ -392,7 +392,7 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
   }
 
   dist =
-      int(glm::length(ragbone->tailvel) * 32.f * updatedeltaTime / radius + 1);
+      int(glm::length(ragbone->tailvel) * 8.f * updatedeltaTime / radius + 1);
 
   for (int i = 1; i <= dist; i++) {
     boneresult->tail += ragbone->tailvel * (updatedeltaTime / dist);
@@ -432,7 +432,7 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
 
       ragbone->tailvel += (parentDir * ragbone->bonelength + boneresult->head -
                            boneresult->tail) *
-                          ((degrees / 30.f) + 1.f) * updatedeltaTime;
+                          ((degrees / 18.f) + 1.f) * updatedeltaTime;
       if (degrees > 60.f || ragbone->isanewbone) {
         if (!ragbone->isanewbone) {
           degrees = 60.f - degrees;
@@ -446,7 +446,7 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
 
         glm::vec3 checkpos = boneresult->tail;
 
-        float lerpmax = 128;
+        const float lerpmax = 64;
 
         for (int i = 1; i <= lerpmax; i++) {
           glm::vec3 newnromal = glm::slerp(childDir, parentDir, i / lerpmax);
@@ -457,7 +457,7 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
                        ragbone->bonelength / 8.f)) {
             check = true;
             glm::vec3 newernromal =
-                glm::slerp(childDir, parentDir, i / lerpmax);
+                glm::slerp(childDir, parentDir, (i - 1) / lerpmax);
 
             checkpos = boneresult->head + newernromal * ragbone->bonelength;
             ragbone->tailcollided = true;
@@ -477,6 +477,67 @@ void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
   boneresult->check = true;
 }
 
+void solveSelfCollision(Ragdoll* ragdoll) {
+  auto& bones = ragdoll->Bones;
+  auto& results = ragdoll->Modelthing->BoneResultmapVector;
+  auto& bonemap = ragdoll->modelgroup->Bonemap;
+
+  for (auto itA = bones.begin(); itA != bones.end(); ++itA) {
+    uint32_t codeA = itA->first;
+    Ragdoll::RagdollBone& ragA = itA->second;
+    if (ragA.bonelength < 0.05f) continue;
+
+    uint32_t parentA = bonemap[codeA].parent;
+    BoneResult& resultA = results[codeA];
+    float radA = ragA.bonelength / 8.f;
+
+    if (radA < 0.125f) continue;
+
+    for (auto itB = std::next(itA); itB != bones.end(); ++itB) {
+      uint32_t codeB = itB->first;
+      Ragdoll::RagdollBone& ragB = itB->second;
+      if (ragB.bonelength < 0.05f) continue;
+
+      uint32_t parentB = bonemap[codeB].parent;
+      if (codeA == parentB || codeB == parentA ||
+          (parentA != uint32_t(-1) && parentA == parentB)) {
+        continue;
+      }
+
+      BoneResult& resultB = results[codeB];
+      float radB = ragB.bonelength / 8.f;
+
+      if (radB < 0.125f) continue;
+
+      glm::vec3 normalA = glm::normalize(resultA.head - resultA.tail),
+                normalB = glm::normalize(resultB.head - resultB.tail);
+
+      auto tempresult = capsuleraycheck(
+          resultA.head + normalA * radA * 2.f + ragdoll->position,
+          resultA.tail - normalA * radA * 2.f + ragdoll->position,
+          resultB.head + normalB * radB * 2.f + ragdoll->position,
+          resultB.tail - normalB * radB * 2.f + ragdoll->position);
+
+      float min = radB + radA;
+      if (min > tempresult.dist) {
+        glm::vec3 push = glm::normalize(tempresult.A - tempresult.B);
+        resultA.head += push * (min - tempresult.dist) / 2.f;
+        resultA.tail += push * (min - tempresult.dist) / 2.f;
+        resultB.head -= push * (min - tempresult.dist) / 2.f;
+        resultB.tail -= push * (min - tempresult.dist) / 2.f;
+
+        setragbonelen(codeA, ragdoll);
+        setragbonelen(codeB, ragdoll);
+
+        ragA.headvel += push * 4.f * updatedeltaTime;
+        ragA.tailvel += push * 4.f * updatedeltaTime;
+        ragB.headvel -= push * 4.f * updatedeltaTime;
+        ragB.tailvel -= push * 4.f * updatedeltaTime;
+      }
+    }
+  }
+}
+
 void UpdateRagdoll(Ragdoll* ragdoll) {
   ModelGroupClass* modelgroup = ragdoll->modelgroup;
   for (auto& [code, bone] : ragdoll->Modelthing->BoneResultmapVector) {
@@ -489,7 +550,7 @@ void UpdateRagdoll(Ragdoll* ragdoll) {
   }
 
   for (int i = 0; i < 3; i++) {
-    for (int j = ragdoll->BoneDFSlist.size() - 1; j >= 0; j--) {
+    for (int j = 0; j < ragdoll->BoneDFSlist.size(); j++) {
       uint32_t code = ragdoll->BoneDFSlist[j];
       BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[code];
       Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[code];
@@ -500,7 +561,9 @@ void UpdateRagdoll(Ragdoll* ragdoll) {
     for (auto& code : ragdoll->BoneDFSlist) {
       setragboneforward(code, ragdoll);
     }
+    solveSelfCollision(ragdoll);
   }
+
   for (auto& code : ragdoll->BoneDFSlist) {
     BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[code];
     Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[code];
@@ -606,7 +669,7 @@ void RagdollSpawn(Entity* SourceEntity) {
   for (auto& [code, bone] : ragdoll->modelgroup->Bonemap) {
     if (bone.parent != uint32_t(-1)) {
       if (glm::distance(ragdoll->modelgroup->Bonemap[bone.parent].tail,
-                        bone.head) > 0.001f)
+                        bone.head) > glm::epsilon<float>())
         boneque.push(newbone{code, bone.parent});
     } else {
       parentless.push(code);

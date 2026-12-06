@@ -21,5 +21,5 @@ void inputtoentity(playerinputs input, Entity* entity) {
   if (glm::length(entity->movevec2) > entity->movespeed) {
     entity->movevec2 = glm::normalize(entity->movevec2) * entity->movespeed;
   }
-  entity->luainput(input);
+  if (entity->luainput.valid()) entity->luainput(input);
 }

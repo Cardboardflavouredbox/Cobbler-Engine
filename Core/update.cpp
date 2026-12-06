@@ -635,8 +635,11 @@ void Entitypushaway(Entity* entity) {
         normal = glm::normalize(temp.A - temp.B);
       }
       if (temp.dist < entity->hitboxradius + tempentity->hitboxradius) {
-        entity->velocityvec3 += normal * 0.75f;
-        tempentity->velocityvec3 -= normal * 0.75f;
+        if (entity->luacollided.valid()) entity->luacollided(tempentity);
+        if (entity->collisionpushaway && tempentity->collisionpushaway) {
+          entity->velocityvec3 += normal * 0.75f;
+          tempentity->velocityvec3 -= normal * 0.75f;
+        }
       }
     }
   }
@@ -655,8 +658,11 @@ void Entitypushaway(Entity* entity) {
         normal = glm::normalize(temp.A - temp.B);
       }
       if (temp.dist < entity->hitboxradius + tempentity->hitboxradius) {
-        entity->velocityvec3 += normal * 0.75f;
-        tempentity->velocityvec3 -= normal * 0.75f;
+        if (entity->luacollided.valid()) entity->luacollided(tempentity);
+        if (entity->collisionpushaway && tempentity->collisionpushaway) {
+          entity->velocityvec3 += normal * 0.75f;
+          tempentity->velocityvec3 -= normal * 0.75f;
+        }
       }
     }
   }

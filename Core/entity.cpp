@@ -291,4 +291,5 @@ void Entity::setup(uint32_t Index, std::string path) {
   lualateupdate = lua["lualateupdate"];
   luaDeath = lua["luaDeath"];
   luainput = lua["luainput"];
+  luacollided = lua["luacollided"];
 }
