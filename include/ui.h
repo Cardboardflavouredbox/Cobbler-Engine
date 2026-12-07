@@ -39,8 +39,73 @@ struct UIGlobalClass {
 
 LIB_API extern std::unique_ptr<UIGlobalClass> UIGlobalStuff;
 
-extern "C" {
-LIB_API bool UIsetup();
-LIB_API void UIfree();
-LIB_API void changeUIindex();
-}
+LIB_API glm::vec2 getrealpos(UIthing::anchorpos anchor, glm::vec2 pos,
+                             glm::vec2 size);
+
+// UIthings
+struct LIB_API UIbox : public UIthing {
+  unsigned char color;
+  glm::vec4 rgba;
+  glm::vec2 size;
+  void update() {}
+  void render();
+  ~UIbox() {}
+};
+
+struct LIB_API UITextInputBox : public UIthing {
+  bool ismousefocusedonthis = false;
+  unsigned char color;
+  glm::vec4 rgba;
+  glm::vec2 size;
+  void update();
+  void render();
+  ~UITextInputBox() {}
+};
+
+struct LIB_API UIimage : public UIthing {
+  unsigned char color;
+  glm::vec4 rgba;
+  glm::vec2 size;
+  std::pair<glm::vec2, glm::vec2> uv;
+  std::string texturename;
+  void update();
+  void render();
+};
+
+struct LIB_API UItext : public UIthing {
+  unsigned char color;
+  glm::vec4 rgba;
+  float size = 1;
+  bool stringstartfromright = false;
+  std::u32string string;
+  void update();
+  void render();
+};
+
+struct LIB_API UIDamageIndicator : public UIthing {
+  UIDamageIndicator() { anchor = middlemiddle; }
+  glm::vec2 size;
+  std::string texturename;
+  void update() {}
+  void render();
+  ~UIDamageIndicator() {}
+};
+
+// struct LIB_API firstpersonUIthing : public UI3Dthing {
+//   int currentstate = 0;
+//   firstpersonUIthing() {
+//     Modeltransform* Arm = new Modeltransform();
+//     Arm->position = glm::vec3(0, 0, -3.375f);
+
+//     Arm->name = "PlayerMain";
+
+//     Modeltransform::action actionthing;
+
+//     actionthing.pose.posecode.push_back(getposeindex("1stpersonPistol"));
+
+//     Arm->actions.push_back(actionthing);
+//     modeltrans = Arm;
+//   }
+
+//   void update();
+// };

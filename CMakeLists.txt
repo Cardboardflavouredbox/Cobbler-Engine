@@ -70,8 +70,7 @@ set(CORE_SOURCES
     Core/particles.cpp
     Core/luathing.cpp
     Core/ragdoll.cpp
-    UI/g_ui_index.cpp
-    UI/g_ui.cpp
+    Core/ui.cpp
 )
 
 add_library(CobblerGLAD SHARED glad/gl.c "include/glad/gl.h")
@@ -102,7 +101,6 @@ target_link_libraries(CobblerBSP PRIVATE glm::glm)
  
 target_include_directories(CobblerGLAD PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(CobblerCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_include_directories(CobblerCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/UI/include)
 target_include_directories(CobblerCore PRIVATE ${LUA_INCLUDE_DIR})
 # target_include_directories(CobblerEditorUI PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(Cobbler-Engine PRIVATE ${LUA_INCLUDE_DIR})

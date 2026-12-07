@@ -1,21 +1,24 @@
-#include "g_ui.h"
+#include "ui.h"
 
 #include <SDL3/SDL_log.h>
+#include <ft2build.h>
 
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 #include <string>
 
+#include FT_FREETYPE_H
+
 #include "camera.h"
 #include "commandline.h"
-#include "commandlineui.h"
 #include "damageindicator.h"
+#include "extern.h"
+#include "font.h"
 #include "inputs.h"
-#include "pausemenu.h"
 #include "render.h"
 #include "screen.h"
-#include "ui.h"
+#include "settings.h"
 
 #ifdef _WIN32
 #ifdef DLLEXPORT
@@ -216,10 +219,10 @@ void UIimage::render() {
       glUniform2f(glGetUniformLocation(shadertemp, "position"), realpos.x,
                   realpos.y);
       glUniform2f(glGetUniformLocation(shadertemp, "size"), size.x, size.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), uvlist->first.x,
-                  uvlist->first.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uvlist->second.x,
-                  uvlist->second.y);
+      glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), uv.first.x,
+                  uv.first.y);
+      glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uv.second.x,
+                  uv.second.y);
       glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
       glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
       glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x, rgba.y,
@@ -232,24 +235,23 @@ void UIimage::render() {
       glBindTexture(GL_TEXTURE_2D,
                     RendererGlobal->GLstuff->textures[texturename]);
       glBegin(GL_QUADS);
-      std::pair<glm::vec2, glm::vec2>* uv = &uvlist[uvindex];
       glColor4f(rgba.r, rgba.g, rgba.b, rgba.a);
-      glTexCoord2f(uv->first.x, uv->first.y);
+      glTexCoord2f(uv.first.x, uv.first.y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv->second.x, uv->first.y);
+      glTexCoord2f(uv.second.x, uv.first.y);
       glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv->second.x, uv->second.y);
+      glTexCoord2f(uv.second.x, uv.second.y);
       glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv->first.x, uv->second.y);
+      glTexCoord2f(uv.first.x, uv.second.y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
@@ -259,7 +261,6 @@ void UIimage::render() {
       break;
     }
     case Software: {
-      std::pair<glm::vec2, glm::vec2> uv = uvlist[uvindex];
       SDL_Surface* surface = RendererGlobal->SRstuff->textures[texturename];
       uv.first.x *= surface->w;
       uv.first.y *= surface->h;
@@ -620,152 +621,3 @@ glm::vec2 getrealpos(UIthing::anchorpos anchor, glm::vec2 pos, glm::vec2 size) {
   }
   return realpos;
 }
-
-void clearMenuOptionsVector() {
-  MenuOptionsVector.clear();
-  if (UIGlobalStuff->UImap.contains("Menus")) {
-    while (!UIGlobalStuff->UImap["Menus"].empty()) {
-      delete (UIGlobalStuff->UImap["Menus"].back());
-      UIGlobalStuff->UImap["Menus"].pop_back();
-    }
-    UIGlobalStuff->UImap.erase("Menus");
-  }
-  while (UIGlobalStuff->UIlist.back() == "Menus")
-    UIGlobalStuff->UIlist.pop_back();
-}
-
-// UI setup
-bool UIsetup() {
-  UIGlobalStuff->UImap.reserve(4);
-  UIGlobalStuff->UImap3D.reserve(4);
-
-  UIGlobalStuff->UImap["Pause"];
-  UIGlobalStuff->UImap3D["Pause"];
-  UIbox* background = new UIbox();
-  background->anchor = UIthing::lefttop;
-  background->rgba = glm::vec4(0, 0, 0, 0.5f);
-  background->color = 255;
-  background->size = glm::vec2({Settings->resolutionx, Settings->resolutiony});
-  background->pos = glm::vec2({0, 0});
-  UIGlobalStuff->UImap["Pause"].push_back(background);
-
-  UIbox* cmdborder = new UIbox();
-  cmdborder->anchor = UIthing::righttop;
-  cmdborder->rgba = glm::vec4(1, 1, 1, 1.0f);
-  cmdborder->color = 0;
-  cmdborder->size = glm::vec2({366, 292});
-  cmdborder->pos = glm::vec2({-375, 9});
-  UIGlobalStuff->UImap["Pause"].push_back(cmdborder);
-
-  UIbox* cmdbox = new UIbox();
-  cmdbox->anchor = UIthing::righttop;
-  cmdbox->rgba = glm::vec4(0, 0, 0, 1.0f);
-  cmdbox->color = 255;
-  cmdbox->size = glm::vec2({360, 270});
-  cmdbox->pos = glm::vec2({-372, 12});
-  UIGlobalStuff->UImap["Pause"].push_back(cmdbox);
-
-  UITextInputBox* cmdinputbox = new UITextInputBox();
-  cmdinputbox->anchor = UIthing::righttop;
-  cmdinputbox->rgba = glm::vec4(0, 0, 0, 1.0f);
-  cmdinputbox->color = 255;
-  cmdinputbox->size = glm::vec2({360, 12});
-  cmdinputbox->pos = glm::vec2({-372, 286});
-  UIGlobalStuff->UImap["Pause"].push_back(cmdinputbox);
-
-  MenuCMDtextChanger* cmdtextchanger = new MenuCMDtextChanger();
-  UItext* cmdtext = new UItext(cmdtextchanger);
-  cmdtext->stringstartfromright = false;
-  cmdtext->size = 1;
-  cmdtext->anchor = UIthing::righttop;
-  cmdtext->rgba = glm::vec4(1, 1, 1, 1);
-  cmdtext->pos = glm::vec2(-372, 12);
-  UIGlobalStuff->UImap["Pause"].push_back(cmdtext);
-
-  MenuCMDInputtextChanger* cmdinputtextchanger = new MenuCMDInputtextChanger();
-  UItext* cmdinputtext = new UItext(cmdinputtextchanger);
-  cmdinputtext->stringstartfromright = false;
-  cmdinputtext->size = 1;
-  cmdinputtext->anchor = UIthing::righttop;
-  cmdinputtext->rgba = glm::vec4(1, 1, 1, 1);
-  cmdinputtext->pos = glm::vec2(-372, 286);
-  UIGlobalStuff->UImap["Pause"].push_back(cmdinputtext);
-
-  UIGlobalStuff->UImap["CobblerGameBaseUI"];
-
-  UIbox* hpbox = new UIbox();
-  hpbox->anchor = UIthing::leftbottom;
-  hpbox->size = glm::vec2({80, 48});
-  hpbox->rgba = glm::vec4(0, 0, 0, 0.75f);
-  hpbox->pos = glm::vec2(12, -60);
-  UIGlobalStuff->UImap["CobblerGameBaseUI"].push_back(hpbox);
-
-  HPTextChanger* textnum = new HPTextChanger();
-  UItext* hptext = new UItext(textnum);
-  hptext->stringstartfromright = true;
-  hptext->size = 3;
-  hptext->anchor = UIthing::leftbottom;
-  hptext->rgba = glm::vec4(1, 1, 1, 1);
-  hptext->pos = glm::vec2(84, -52);
-  UIGlobalStuff->UImap["CobblerGameBaseUI"].push_back(hptext);
-
-  UIDamageIndicator* DIndicator = new UIDamageIndicator();
-  DIndicator->pos = glm::vec2(-12, -4);
-  DIndicator->size = glm::vec2(24, 8);
-  UIGlobalStuff->UImap["CobblerGameBaseUI"].push_back(DIndicator);
-
-  // GardnerStuff
-  UIGlobalStuff->UImap["Arthur/AmmoCnt"];
-
-  UIbox* ammobox = new UIbox();
-  ammobox->anchor = UIthing::rightbottom;
-  ammobox->size = glm::vec2({80, 48});
-  ammobox->rgba = glm::vec4(0, 0, 0, 0.75f);
-  ammobox->pos = glm::vec2(-92, -60);
-  UIGlobalStuff->UImap["Arthur/AmmoCnt"].push_back(ammobox);
-
-  UIbox* ammobox2 = new UIbox();
-  ammobox2->anchor = UIthing::rightbottom;
-  ammobox2->size = glm::vec2({64, 24});
-  ammobox2->rgba = glm::vec4(0, 0, 0, 0.75f);
-  ammobox2->pos = glm::vec2(-76, -84);
-  UIGlobalStuff->UImap["Arthur/AmmoCnt"].push_back(ammobox2);
-
-  AmmoTextChanger* ammotextnum = new AmmoTextChanger();
-  UItext* ammotext = new UItext(ammotextnum);
-  ammotext->stringstartfromright = true;
-  ammotext->size = 3;
-  ammotext->anchor = UIthing::rightbottom;
-  ammotext->rgba = glm::vec4(1, 1, 1, 1);
-  ammotext->pos = glm::vec2(-16, -52);
-  UIGlobalStuff->UImap["Arthur/AmmoCnt"].push_back(ammotext);
-
-  ReserveTextChanger* reservetextnum = new ReserveTextChanger();
-  UItext* reservetext = new UItext(reservetextnum);
-  reservetext->stringstartfromright = true;
-  reservetext->size = 2;
-  reservetext->anchor = UIthing::rightbottom;
-  reservetext->rgba = glm::vec4(1, 1, 1, 1);
-  reservetext->pos = glm::vec2(-16, -80);
-  UIGlobalStuff->UImap["Arthur/AmmoCnt"].push_back(reservetext);
-
-  UIGlobalStuff->UImap["Arthur/Weapon0"];
-  UIGlobalStuff->UImap3D["Arthur/Weapon0"];
-
-  UIbox* crosshair = new UIbox();
-  crosshair->anchor = UIthing::middlemiddle;
-  crosshair->rgba = glm::vec4(1, 1, 1, 1);
-  crosshair->color = 11;
-  crosshair->size = glm::vec2({2, 2});
-  crosshair->pos = glm::vec2({0, 0});
-
-  UIGlobalStuff->UImap["Arthur/Weapon0"].push_back(crosshair);
-
-  // UI3Dthing* ArmUI = new firstpersonUIthing();
-
-  // UIGlobalStuff->UImap3D["Arthur/Weapon0"].push_back(ArmUI);
-
-  return true;
-}
-
-void UIfree() { clearMenuOptionsVector(); }

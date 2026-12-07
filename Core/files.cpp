@@ -1372,12 +1372,14 @@ bool init() {
   Entities[0] = LocalPlayer;
 
   // Spawns all the npcs in the map.
-  for (int i = 0; i < tempmapdata.Entities.size(); i++) {
-    uint32_t index = EntityMapEmptyIndex();
-    Entities[index] = new Entity();
-    Entities[index]->setup(index, tempmapdata.Entities[i].name);
-    Entities[index]->position = tempmapdata.Entities[i].pos;
-    Entities[index]->teamindex = tempmapdata.Entities[i].teamindex;
+  for (auto& entitydata : tempmapdata.Entities) {
+    EntitySpawnInfo tempinfo;
+
+    tempinfo.name = entitydata.name;
+    for (int i = 0; i < 3; i++) tempinfo.position[i] = entitydata.pos[i];
+    tempinfo.teamindex = entitydata.teamindex;
+
+    EntitySpawn(tempinfo, false);
   }
 
   Lights[0] = new StaticLight(0);
@@ -1465,15 +1467,15 @@ bool init() {
   RendererGlobal->viewportdata[2] = std::roundf(rtw);
   RendererGlobal->viewportdata[3] = std::roundf(rth);
 
-  UIsetup();
+  sol::state UIlua;
 
-  // EntitySpawnInfo tempinfo;
+  UIlua.open_libraries(sol::lib::base);
 
-  // tempinfo.name = "Arthur";
-  // tempinfo.position[2] = 15;
-  // tempinfo.teamindex = 1;
+  UIlua.script_file(Global->GameFolder.string() + "/scripts/UI.lua");
 
-  // EntitySpawn(tempinfo, false);
+  LuaSet(&UIlua);
+
+  UIlua.collect_garbage();
 
   return true;
 }
@@ -1484,8 +1486,6 @@ void quit() {
   // free renderer.
   freeRenderer();
   SDL_Log("freed renderer");
-
-  UIfree();
 
   // free inputs.
   delete (LocalInputs);
