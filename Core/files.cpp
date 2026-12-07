@@ -583,7 +583,7 @@ void OpenGLCreateObjects() {
   shadertemp = LoadShaders(std::vector<std::filesystem::path>(
       {"objectshader.vert", "lighting.frag"}));
 
-  SDL_Log("WHAT");
+  // SDL_Log("WHAT");
   RendererGlobal->GLstuff->shaders["Object"] = (shadertemp);
   for (auto& [name, model] : Global->Modelmap) {
     RendererStuff::OpenGLRenderer::GLObject globjectthing;
@@ -1221,10 +1221,19 @@ bool init() {
       fscanf(file, "%s", name);
       tempmapdata.skybox = name;
       break;
+    } else if (lineHeader == 'E') {  // Entities.
+      Entitydata entity;
+      char name[64];
+      fscanf(file, "%d %s %f,%f,%f\n", &entity.teamindex, name, &entity.pos.x,
+             &entity.pos.y, &entity.pos.z);
+      entity.name = name;
+      tempmapdata.Entities.push_back(entity);
     } else if (lineHeader == 'S') {  // SpawnPoints.
-      glm::vec3 pos;
-      fscanf(file, "%f,%f,%f\n", &pos.x, &pos.y, &pos.z);
-      tempmapdata.SpawnPoints.push_back(pos);
+      uint32_t teamindex;
+      glm::vec3 spawnpoint;
+      fscanf(file, "%d %f,%f,%f\n", &teamindex, &spawnpoint.x, &spawnpoint.y,
+             &spawnpoint.z);
+      tempmapdata.SpawnPoints[teamindex].push_back(spawnpoint);
     }
   }
   fclose(file);
@@ -1368,6 +1377,7 @@ bool init() {
     Entities[index] = new Entity();
     Entities[index]->setup(index, tempmapdata.Entities[i].name);
     Entities[index]->position = tempmapdata.Entities[i].pos;
+    Entities[index]->teamindex = tempmapdata.Entities[i].teamindex;
   }
 
   Lights[0] = new StaticLight(0);

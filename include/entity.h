@@ -84,6 +84,8 @@ struct Entity {
   float hitboxradius;
   bool IsGrounded, Collided = false;
 
+  std::vector<unsigned char> anydata;
+
   Modeltransform* Modelthing;
   LIB_API void setup(uint32_t Index, std::string path);
 

@@ -4,6 +4,7 @@
 #include <glm/vec3.hpp>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #ifdef _WIN32
@@ -31,13 +32,19 @@ struct VisualObject {
   std::vector<Mapface> Visualmapfaces;
 };
 
+struct Entitydata {
+  std::string name;
+  int teamindex;
+  glm::vec3 pos;
+};
+
 struct GlobalMapClass {
   std::vector<glm::vec3> KillboxPoints;
   std::vector<std::array<uint32_t, 3>> KillboxFaces;
 
   std::vector<VisualObject> VisualObjectsVector;
   std::string skybox;
-  std::vector<glm::vec3> SpawnPoints;
+  std::unordered_map<int, std::vector<glm::vec3>> SpawnPoints;
 };
 
 LIB_API extern std::unique_ptr<GlobalMapClass> GlobalMapStuff;

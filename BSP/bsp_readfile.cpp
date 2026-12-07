@@ -239,7 +239,7 @@ bool readfile(std::filesystem::path path) {
 
     if (lineHeader == 'V') {  // Visual thing
       VisualObject tempobject;
-      while (true) {  // VisualBSPResult.Points.
+      while (true) {  // Visual Points.
         if (fscanf(file, "%c", &lineHeader) == EOF) break;
         if (lineHeader == 'E') break;
         glm::vec3 temppoint;
@@ -277,7 +277,7 @@ bool readfile(std::filesystem::path path) {
       tempmapdata.VisualObjectsVector.push_back(tempobject);
     } else if (lineHeader == 'H') {  // Hitbox thing
       uint32_t cnt = tempmapdata.HitboxPoints.size();
-      while (true) {  // HitboxBSPResult.Points.
+      while (true) {  // Hitbox Points.
         if (fscanf(file, "%c", &lineHeader) == EOF) break;
         if (lineHeader == 'E') break;
         glm::vec3 temppoint;
@@ -297,7 +297,7 @@ bool readfile(std::filesystem::path path) {
       fscanf(file, "\n");
     } else if (lineHeader == 'K') {  // Killbox thing
       uint32_t cnt = tempmapdata.KillboxPoints.size();
-      while (true) {  // KillboxBSPResult.Points.
+      while (true) {  // Killbox Points.
         if (fscanf(file, "%c", &lineHeader) == EOF) break;
         if (lineHeader == 'E') break;
         glm::vec3 temppoint;
@@ -320,10 +320,19 @@ bool readfile(std::filesystem::path path) {
       fscanf(file, "%s", name);
       tempmapdata.skybox = name;
       break;
+    } else if (lineHeader == 'E') {  // Entities.
+      Entitydata entity;
+      char name[64];
+      fscanf(file, "%d %s %f,%f,%f\n", &entity.teamindex, name, &entity.pos.x,
+             &entity.pos.y, &entity.pos.z);
+      entity.name = name;
+      tempmapdata.Entities.push_back(entity);
     } else if (lineHeader == 'S') {  // SpawnPoints.
-      glm::vec3 pos;
-      fscanf(file, "%f,%f,%f\n", &pos.x, &pos.y, &pos.z);
-      tempmapdata.SpawnPoints.push_back(pos);
+      uint32_t teamindex;
+      glm::vec3 spawnpoint;
+      fscanf(file, "%d %f,%f,%f\n", &teamindex, &spawnpoint.x, &spawnpoint.y,
+             &spawnpoint.z);
+      tempmapdata.SpawnPoints[teamindex].push_back(spawnpoint);
     }
   }
   fclose(file);

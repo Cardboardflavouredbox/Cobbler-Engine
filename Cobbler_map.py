@@ -35,8 +35,10 @@ def write_some_data(context, filepath, use_some_setting):
             for face in mesh.polygons:
                 print("D"+",".join(str(num) for num in face.vertices),file = f)
             print(f"E",file=f)
+        elif child.get('Entity'):
+            print(f"E{child.get('Team')} {child.get('Entity')} {child.location.x:.6f},{child.location.y:.6f},{child.location.z:.6f}",file=f)
         elif child.get('SpawnPoint'):
-            print(f"S{child.location.x:.6f},{child.location.y:.6f},{child.location.z:.6f}",file=f)
+            print(f"S{child.get('Team')} {child.location.x:.6f},{child.location.y:.6f},{child.location.z:.6f}",file=f)
         elif child.get('Hitbox'):
             print(f"H",file=f)
             for vert in mesh.vertices:

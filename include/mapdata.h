@@ -10,10 +10,6 @@
 #include "model.h"
 
 struct Mapdata {
-  struct Entitydata {
-    std::string name;
-    glm::vec3 pos;
-  };
   std::vector<glm::vec3> HitboxPoints;
   std::vector<std::array<uint32_t, 3>> Hitboxmapfaces;
   std::vector<VisualObject> VisualObjectsVector;
@@ -22,7 +18,7 @@ struct Mapdata {
   std::vector<Entitydata> Entities;
   std::vector<Modeltransform> props;
   std::string skybox;
-  std::vector<glm::vec3> SpawnPoints;
+  std::unordered_map<int, std::vector<glm::vec3>> SpawnPoints;
 };
 
 struct MapBSP {

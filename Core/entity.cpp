@@ -222,6 +222,7 @@ void Modeltransform::SetActions(const std::vector<int>& input) {
 }
 
 void Entity::setup(uint32_t Index, std::string path) {
+  name = path;
   EntityIndex = Index;
 
   lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::package);

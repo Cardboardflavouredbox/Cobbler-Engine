@@ -138,6 +138,7 @@ uint32_t EntitySpawn(EntitySpawnInfo Entityinfo, bool OnlineSend) {
     tempentity = EntityPool[Entityinfo.name].front();
     EntityPool[Entityinfo.name].pop();
 
+    tempentity->anydata.clear();
     tempentity->invincible = false;
     tempentity->weight = 1.f;
     tempentity->deltatimelocal = 0;
@@ -298,8 +299,7 @@ uint32_t LightMapEmptyIndex() {
 }
 
 glm::vec3 GetRespawnPoint(int teamindex) {
-  return GlobalMapStuff
-      ->SpawnPoints[(teamindex % int(GlobalMapStuff->SpawnPoints.size()))];
+  return GlobalMapStuff->SpawnPoints[teamindex][0];
 }
 
 void ParticleSpawn(ParticleSpawnInfo Particleinfo, bool OnlineSend) {
