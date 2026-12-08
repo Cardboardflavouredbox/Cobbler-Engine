@@ -1063,6 +1063,8 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
   return true;
 }
 
+bool GetPause() { return Global->pause; }
+
 // overall initialization function.
 bool init() {
   // initialize SDL
@@ -1475,6 +1477,10 @@ bool init() {
   UILuaSet(&UIGlobalStuff->lua);
 
   UIGlobalStuff->lua["Settings"] = Settings;
+  UIGlobalStuff->lua["GetPause"] = GetPause;
+  UIGlobalStuff->luaupdate = UIGlobalStuff->lua["luaupdate"];
+  UIGlobalStuff->lualateupdate = UIGlobalStuff->lua["lualateupdate"];
+  UIGlobalStuff->lua["UIlist"] = &UIGlobalStuff->UIlist;
   UIGlobalStuff->lua["AddUITextInputBox"] = AddUITextInputBox;
   UIGlobalStuff->lua["AddUIimage"] = AddUIimage;
   UIGlobalStuff->lua["AddUItext"] = AddUItext;

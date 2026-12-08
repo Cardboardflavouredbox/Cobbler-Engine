@@ -26,6 +26,7 @@
 #include "player.h"
 #include "render.h"
 #include "settings.h"
+#include "ui.h"
 
 playerinputs Loadinputdata(const playerdatapacket& input) {
   playerinputs temp;
@@ -764,6 +765,7 @@ void fixedupdate() {
   }
 
   if (Global->IsOnline) SendNetData();
+  UIGlobalStuff->luaupdate();
 }
 
 void update() {
@@ -794,4 +796,5 @@ void update() {
   //         Entities[1]->position[2]);
 
   // if (curlpostfield->hasdata && Global->LoggedIn) CobblerSendCurlData();
+  UIGlobalStuff->lualateupdate();
 }
