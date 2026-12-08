@@ -766,7 +766,7 @@ bool initargs(std::vector<std::string> args) {
   // arguements can change them.
   Global = std::make_unique<GlobalClass>();
   if (Global == NULL) return false;
-  Settings = std::make_unique<SettingsClass>();
+  Settings = new SettingsClass();
   if (Settings == NULL) return false;
   LocalInputs = new Inputs();
   if (LocalInputs == NULL) return false;
@@ -1467,15 +1467,25 @@ bool init() {
   RendererGlobal->viewportdata[2] = std::roundf(rtw);
   RendererGlobal->viewportdata[3] = std::roundf(rth);
 
-  sol::state UIlua;
+  UIGlobalStuff->lua.open_libraries(sol::lib::base);
 
-  UIlua.open_libraries(sol::lib::base);
+  UIGlobalStuff->lua.script_file(Global->GameFolder.string() +
+                                 "/scripts/UI.lua");
 
-  UIlua.script_file(Global->GameFolder.string() + "/scripts/UI.lua");
+  UILuaSet(&UIGlobalStuff->lua);
 
-  LuaSet(&UIlua);
+  UIGlobalStuff->lua["Settings"] = Settings;
+  UIGlobalStuff->lua["AddUITextInputBox"] = AddUITextInputBox;
+  UIGlobalStuff->lua["AddUIimage"] = AddUIimage;
+  UIGlobalStuff->lua["AddUItext"] = AddUItext;
+  UIGlobalStuff->lua["AddUIDamageIndicator"] = AddUIDamageIndicator;
 
-  UIlua.collect_garbage();
+  UIGlobalStuff->lua["SetUI"]();
+
+  UIGlobalStuff->UImap.reserve(4);
+  UIGlobalStuff->UImap3D.reserve(4);
+
+  UIGlobalStuff->lua.collect_garbage();
 
   return true;
 }
@@ -1575,6 +1585,9 @@ void quit() {
 
   // free bsp
   delete (GlobalMapBSP);
+
+  // free settings
+  delete (Settings);
 
   // free network stuff.
   NetDisconnect();

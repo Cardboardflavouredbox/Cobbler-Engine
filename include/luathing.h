@@ -16,5 +16,7 @@
 #include <glm/vec3.hpp>
 #include <sol/sol.hpp>
 
-void LuaVec3Set(sol::state* luathing);
-void LuaSet(sol::state* luathing);
+LIB_API void LuaVec3Set(sol::state* luathing);
+LIB_API void LuaVec2Set(sol::state* luathing);
+LIB_API void LuaSet(sol::state* luathing);
+LIB_API void UILuaSet(sol::state* luathing);

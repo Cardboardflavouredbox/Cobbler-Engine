@@ -2,6 +2,8 @@
 
 #include "entity.h"
 #include "player.h"
+#include "settings.h"
+#include "ui.h"
 
 void LuaVec3Set(sol::state* luathing) {
   luathing->new_usertype<glm::vec3>(
@@ -58,9 +60,7 @@ void LuaVec3Set(sol::state* luathing) {
           }));
 }
 
-void LuaSet(sol::state* luathing) {
-  LuaVec3Set(luathing);
-
+void LuaVec2Set(sol::state* luathing) {
   luathing->new_usertype<glm::vec2>(
       "vec2", sol::constructors<glm::vec2()>(), "x", &glm::vec2::x, "y",
       &glm::vec2::y,
@@ -103,6 +103,11 @@ void LuaSet(sol::state* luathing) {
             }
             throw std::invalid_argument("Invalid key for vec2");
           }));
+}
+
+void LuaSet(sol::state* luathing) {
+  LuaVec3Set(luathing);
+  LuaVec2Set(luathing);
 
   // 3. Fixed Quaternion registration
   luathing->new_usertype<glm::quat>(
@@ -219,4 +224,61 @@ void LuaSet(sol::state* luathing) {
       &playerinputs::jump, "attack", &playerinputs::attack, "altattack",
       &playerinputs::altattack, "dash", &playerinputs::dash, "currentweapon",
       &playerinputs::currentweapon);
+}
+
+void UILuaSet(sol::state* luathing) {
+  LuaVec2Set(luathing);
+
+  luathing->new_enum<anchorpos>(
+      "anchorpos", {{"leftbottom", anchorpos::leftbottom},
+                    {"leftmiddle", anchorpos::leftmiddle},
+                    {"lefttop", anchorpos::lefttop},
+                    {"middlebottom", anchorpos::middlebottom},
+                    {"middlemiddle", anchorpos::middlemiddle},
+                    {"middletop", anchorpos::middletop},
+                    {"rightbottom", anchorpos::rightbottom},
+                    {"rightmiddle", anchorpos::rightmiddle},
+                    {"righttop", anchorpos::righttop}}
+
+  );
+
+  luathing->new_usertype<UIthing>("UIthing", sol::no_constructor, "pos",
+                                  &UIthing::pos, "anchor", &UIthing::anchor);
+
+  luathing->new_usertype<UITextInputBox>(
+      "UITextInputBox", sol::constructors<UITextInputBox()>(),
+      "ismousefocusedonthis", &UITextInputBox::ismousefocusedonthis, "rgba",
+      &UITextInputBox::rgba, "size", &UITextInputBox::size, sol::base_classes,
+      sol::bases<UIthing>());
+
+  luathing->new_usertype<UIimage>(
+      "UIimage", sol::constructors<UIimage()>(), "uv", &UIimage::uv, "rgba",
+      &UIimage::rgba, "size", &UIimage::size, "texturename",
+      &UIimage::texturename, sol::base_classes, sol::bases<UIthing>());
+
+  luathing->new_usertype<UItext>(
+      "UItext", sol::constructors<UItext()>(), "rgba", &UItext::rgba, "size",
+      &UItext::size, "stringstartfromright", &UItext::stringstartfromright,
+      "string", &UItext::string, sol::base_classes, sol::bases<UIthing>());
+
+  luathing->new_usertype<UIDamageIndicator>(
+      "UItext", sol::constructors<UIDamageIndicator()>(), "rgba",
+      &UIDamageIndicator::texturename, "size", &UIDamageIndicator::size,
+      sol::base_classes, sol::bases<UIthing>());
+
+  luathing->new_enum<Renderertype>("Renderertype",
+                                   {{"Software", Renderertype::Software},
+                                    {"OpenGL1", Renderertype::OpenGL1},
+                                    {"OpenGL3", Renderertype::OpenGL3},
+                                    {"OpenGL4", Renderertype::OpenGL4},
+                                    {"Vulkan", Renderertype::Vulkan}});
+
+  luathing->new_usertype<SettingsClass>(
+      "SettingsClass", sol::constructors<SettingsClass()>(), "resolutionx",
+      &SettingsClass::resolutionx, "resolutiony", &SettingsClass::resolutiony,
+      "fov", &SettingsClass::fov, "fps", &SettingsClass::fps, "vsync",
+      &SettingsClass::vsync, "graphicsmode", &SettingsClass::graphicsmode,
+      "mousesensitivity", &SettingsClass::mousesensitivity, "autoreload",
+      &SettingsClass::autoreload, "crunchyanimations",
+      &SettingsClass::crunchyanimations);
 }

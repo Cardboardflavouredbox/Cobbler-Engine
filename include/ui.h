@@ -3,20 +3,24 @@
 #include <glm/vec2.hpp>
 #include <memory>
 
+#define SOL_ALL_SAFETIES_ON 1
+#include <sol/sol.hpp>
+
 #include "model.h"
 
+enum anchorpos {
+  lefttop,
+  middletop,
+  righttop,
+  leftmiddle,
+  middlemiddle,
+  rightmiddle,
+  leftbottom,
+  middlebottom,
+  rightbottom
+};
+
 struct UIthing {
-  enum anchorpos {
-    lefttop,
-    middletop,
-    righttop,
-    leftmiddle,
-    middlemiddle,
-    rightmiddle,
-    leftbottom,
-    middlebottom,
-    rightbottom
-  };
   glm::vec2 pos;
   anchorpos anchor = middlemiddle;
   virtual void update() = 0;
@@ -31,6 +35,8 @@ struct UI3Dthing {
 };
 
 struct UIGlobalClass {
+  sol::state lua;
+  sol::protected_function luaupdate, lualateupdate, luainput;
   std::unordered_map<std::string, std::vector<UIthing*>> UImap;
   std::vector<std::string> UIlist = {"default"};
 
@@ -39,23 +45,13 @@ struct UIGlobalClass {
 
 LIB_API extern std::unique_ptr<UIGlobalClass> UIGlobalStuff;
 
-LIB_API glm::vec2 getrealpos(UIthing::anchorpos anchor, glm::vec2 pos,
-                             glm::vec2 size);
+LIB_API glm::vec2 getrealpos(anchorpos anchor, glm::vec2 pos, glm::vec2 size);
 
 // UIthings
-struct LIB_API UIbox : public UIthing {
-  unsigned char color;
-  glm::vec4 rgba;
-  glm::vec2 size;
-  void update() {}
-  void render();
-  ~UIbox() {}
-};
 
 struct LIB_API UITextInputBox : public UIthing {
   bool ismousefocusedonthis = false;
-  unsigned char color;
-  glm::vec4 rgba;
+  std::array<float, 4> rgba;
   glm::vec2 size;
   void update();
   void render();
@@ -63,23 +59,23 @@ struct LIB_API UITextInputBox : public UIthing {
 };
 
 struct LIB_API UIimage : public UIthing {
-  unsigned char color;
-  glm::vec4 rgba;
+  std::array<float, 4> rgba;
   glm::vec2 size;
   std::pair<glm::vec2, glm::vec2> uv;
   std::string texturename;
-  void update();
+  void update() {}
   void render();
+  ~UIimage() {}
 };
 
 struct LIB_API UItext : public UIthing {
-  unsigned char color;
-  glm::vec4 rgba;
+  std::array<float, 4> rgba;
   float size = 1;
   bool stringstartfromright = false;
   std::u32string string;
-  void update();
+  void update() {}
   void render();
+  ~UItext() {}
 };
 
 struct LIB_API UIDamageIndicator : public UIthing {
@@ -90,6 +86,13 @@ struct LIB_API UIDamageIndicator : public UIthing {
   void render();
   ~UIDamageIndicator() {}
 };
+
+extern "C" {
+LIB_API UITextInputBox* AddUITextInputBox(std::string UIname);
+LIB_API UIimage* AddUIimage(std::string UIname);
+LIB_API UItext* AddUItext(std::string UIname);
+LIB_API UIDamageIndicator* AddUIDamageIndicator(std::string UIname);
+}
 
 // struct LIB_API firstpersonUIthing : public UI3Dthing {
 //   int currentstate = 0;

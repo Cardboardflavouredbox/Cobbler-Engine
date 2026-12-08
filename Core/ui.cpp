@@ -30,79 +30,6 @@
 #define LIB_API
 #endif
 
-void UIbox::render() {
-  glm::vec2 realpos = getrealpos(anchor, pos, size);
-  switch (Settings->graphicsmode) {
-    case OpenGL3:
-    case OpenGL4: {
-      GLuint shadertemp = RendererGlobal->GLstuff->shaders["UI"];
-      glUseProgram(shadertemp);
-      glBindVertexArray(RendererGlobal->GLstuff->emptyVAO);
-
-      // glActiveTexture(GL_TEXTURE0);
-      // glBindTexture(GL_TEXTURE_2D,
-      //               RendererGlobal->GLstuff->GLModels[modelname].texture);
-
-      glUniform2i(glGetUniformLocation(shadertemp, "screensize"),
-                  Settings->resolutionx, Settings->resolutiony);
-      glUniform2f(glGetUniformLocation(shadertemp, "rotationoffset"), 0, 0);
-      glUniform1f(glGetUniformLocation(shadertemp, "rotateangle"), 0);
-      glUniform2f(glGetUniformLocation(shadertemp, "position"), realpos.x,
-                  realpos.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "size"), size.x, size.y);
-      // glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), realpos.x,
-      //             realpos.y);
-      // glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), realpos.x,
-      //             realpos.y);
-      glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
-      // glUniform1i(glGetUniformLocation(shadertemp, "TextureInput"), 0);
-      glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x, rgba.y,
-                  rgba.z, rgba.w);
-      glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-      break;
-    }
-    case OpenGL1: {
-      glBegin(GL_QUADS);
-
-      glColor4f(rgba.r, rgba.g, rgba.b, rgba.a);
-      glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
-                     (float)Settings->resolutionx,
-                 (-realpos.y + Settings->resolutiony / 2) * 2 /
-                     (float)Settings->resolutiony);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
-                     (float)Settings->resolutionx,
-                 (-realpos.y + Settings->resolutiony / 2) * 2 /
-                     (float)Settings->resolutiony);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
-                     (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
-                     (float)Settings->resolutiony);
-      glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
-                     (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
-                     (float)Settings->resolutiony);
-
-      glEnd();
-      break;
-    }
-    case Software: {
-      for (int i = 0; i < size.y; i++) {
-        for (int j = 0; j < size.x; j++) {
-          RendererGlobal->SRstuff
-              ->pixelsdepth[((int)realpos.x + j) +
-                            ((int)realpos.y + i) *
-                                RendererGlobal->SRstuff->pitch] = 0;
-          RendererGlobal->SRstuff
-              ->pixels[((int)realpos.x + j) +
-                       ((int)realpos.y + i) * RendererGlobal->SRstuff->pitch] =
-              color;
-        }
-      }
-      break;
-    }
-  }
-}
-
 void UITextInputBox::render() {
   glm::vec2 realpos = getrealpos(anchor, pos, size);
   switch (Settings->graphicsmode) {
@@ -129,15 +56,15 @@ void UITextInputBox::render() {
       //             realpos.y);
       glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
       // glUniform1i(glGetUniformLocation(shadertemp, "TextureInput"), 0);
-      glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x, rgba.y,
-                  rgba.z, rgba.w);
+      glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba[0],
+                  rgba[1], rgba[2], rgba[3]);
       glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
       break;
     }
     case OpenGL1: {
       glBegin(GL_QUADS);
 
-      glColor4f(rgba.r, rgba.g, rgba.b, rgba.a);
+      glColor4f(rgba[0], rgba[1], rgba[2], rgba[3]);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
@@ -156,21 +83,6 @@ void UITextInputBox::render() {
                      (float)Settings->resolutiony);
 
       glEnd();
-      break;
-    }
-    case Software: {
-      for (int i = 0; i < size.y; i++) {
-        for (int j = 0; j < size.x; j++) {
-          RendererGlobal->SRstuff
-              ->pixelsdepth[((int)realpos.x + j) +
-                            ((int)realpos.y + i) *
-                                RendererGlobal->SRstuff->pitch] = 0;
-          RendererGlobal->SRstuff
-              ->pixels[((int)realpos.x + j) +
-                       ((int)realpos.y + i) * RendererGlobal->SRstuff->pitch] =
-              color;
-        }
-      }
       break;
     }
   }
@@ -206,6 +118,11 @@ void UIimage::render() {
       glUseProgram(shadertemp);
       glBindVertexArray(RendererGlobal->GLstuff->emptyVAO);
 
+      if (texturename == "") {
+        glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
+      } else {
+        glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 1);
+      }
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D,
                     RendererGlobal->GLstuff->textures[texturename]);
@@ -223,19 +140,21 @@ void UIimage::render() {
                   uv.first.y);
       glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uv.second.x,
                   uv.second.y);
-      glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
-      glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
-      glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x, rgba.y,
-                  rgba.z, rgba.w);
+      glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba[0],
+                  rgba[1], rgba[2], rgba[3]);
       glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
       break;
     }
     case OpenGL1: {
-      glEnable(GL_TEXTURE_2D);
-      glBindTexture(GL_TEXTURE_2D,
-                    RendererGlobal->GLstuff->textures[texturename]);
+      if (texturename == "")
+        glDisable(GL_TEXTURE_2D);
+      else {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D,
+                      RendererGlobal->GLstuff->textures[texturename]);
+      }
       glBegin(GL_QUADS);
-      glColor4f(rgba.r, rgba.g, rgba.b, rgba.a);
+      glColor4f(rgba[0], rgba[1], rgba[2], rgba[3]);
       glTexCoord2f(uv.first.x, uv.first.y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
@@ -334,8 +253,8 @@ void UItext::render() {
             glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), 0, 0);
             glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), 1, 1);
             glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 1);
-            glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x,
-                        rgba.y, rgba.z, rgba.w);
+            glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba[0],
+                        rgba[1], rgba[2], rgba[3]);
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
           }
         }
@@ -374,8 +293,8 @@ void UItext::render() {
             glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), 0, 0);
             glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), 1, 1);
             glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 1);
-            glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba.x,
-                        rgba.y, rgba.z, rgba.w);
+            glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba[0],
+                        rgba[1], rgba[2], rgba[3]);
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
             x += glyph.advancex * size;
@@ -386,7 +305,7 @@ void UItext::render() {
       break;
     }
     case OpenGL1: {
-      glColor4f(rgba.r, rgba.g, rgba.b, rgba.a);
+      glColor4f(rgba[0], rgba[1], rgba[2], rgba[3]);
       if (stringstartfromright) {
         for (int i = string.length() - 1; i >= 0; i--) {
           if (string[i] == '\n') {
@@ -494,45 +413,6 @@ void UItext::render() {
       }
       break;
     }
-    case Software: {
-      for (int i = 0; i < string.length(); i++) {
-        if (string[i] == '\n') {
-          x = realpos.x;
-          y += 12;
-        } else {
-          FT_UInt temp = FT_Get_Char_Index(Freetypething->FTface, string[i]);
-          if (!Freetypething->Glyphmap.contains(temp)) {
-            FT_Load_Glyph(Freetypething->FTface, temp, FT_LOAD_MONOCHROME);
-            FT_Render_Glyph(Freetypething->FTface->glyph, FT_RENDER_MODE_MONO);
-            Freetypething->Glyphmap[temp] =
-                CreateGlyph(Freetypething->FTface->glyph);
-          }
-          CustomGlyphthing glyph = Freetypething->Glyphmap[temp];
-          x += glyph.offsetx;
-          int x2 = glyph.width, y2 = glyph.height;
-          for (int j = 0; j < y2; j++) {
-            for (int k = 0; k < x2; k++) {
-              if (k > -1 && k < Settings->resolutionx && j > -1 &&
-                  j < Settings->resolutiony &&
-                  ((glyph.pixels[k / 8 + j * glyph.pitch]) >> (7 - k % 8) &
-                   0x01)) {
-                RendererGlobal->SRstuff
-                    ->pixelsdepth[(k + x) +
-                                  (j + y + 12 - glyph.offsety) *
-                                      RendererGlobal->SRstuff->pitch] = 0;
-                RendererGlobal->SRstuff
-                    ->pixels[(k + x) + (j + y + 12 - glyph.offsety) *
-                                           RendererGlobal->SRstuff->pitch] =
-                    color;
-              }
-            }
-          }
-          x += glyph.advancex;
-          y += glyph.advancey;
-        }
-      }
-      break;
-    }
   }
 }
 
@@ -595,7 +475,7 @@ void UIDamageIndicator::render() {
 //   }
 // }
 
-glm::vec2 getrealpos(UIthing::anchorpos anchor, glm::vec2 pos, glm::vec2 size) {
+glm::vec2 getrealpos(anchorpos anchor, glm::vec2 pos, glm::vec2 size) {
   glm::vec2 realpos;
   switch (anchor % 3) {
     case 0:
@@ -620,4 +500,33 @@ glm::vec2 getrealpos(UIthing::anchorpos anchor, glm::vec2 pos, glm::vec2 size) {
       break;
   }
   return realpos;
+}
+
+UITextInputBox* AddUITextInputBox(std::string UIname) {
+  UIGlobalStuff->UImap[UIname];
+  UITextInputBox* result = new UITextInputBox();
+
+  UIGlobalStuff->UImap[UIname].push_back(result);
+  return result;
+}
+UIimage* AddUIimage(std::string UIname) {
+  UIGlobalStuff->UImap[UIname];
+  UIimage* result = new UIimage();
+
+  UIGlobalStuff->UImap[UIname].push_back(result);
+  return result;
+}
+UItext* AddUItext(std::string UIname) {
+  UIGlobalStuff->UImap[UIname];
+  UItext* result = new UItext();
+
+  UIGlobalStuff->UImap[UIname].push_back(result);
+  return result;
+}
+UIDamageIndicator* AddUIDamageIndicator(std::string UIname) {
+  UIGlobalStuff->UImap[UIname];
+  UIDamageIndicator* result = new UIDamageIndicator();
+
+  UIGlobalStuff->UImap[UIname].push_back(result);
+  return result;
 }

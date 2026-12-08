@@ -25,4 +25,4 @@ struct SettingsClass {
   bool crunchyanimations = false;
 };
 
-LIB_API extern std::unique_ptr<SettingsClass> Settings;
+LIB_API extern SettingsClass* Settings;

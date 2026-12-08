@@ -32,7 +32,7 @@ std::unique_ptr<GlobalClass> Global;
 bool IsRunning;
 
 // pointer to Settings variables.
-std::unique_ptr<SettingsClass> Settings;
+SettingsClass* Settings;
 // pointer to Inputs of local inputs. As in, the actual keyboard inputs.
 Inputs* LocalInputs;
 // pointer to processed Inputs of local player. As in, move direction,
