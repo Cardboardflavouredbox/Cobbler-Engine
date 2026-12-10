@@ -276,9 +276,10 @@ void UILuaSet(sol::state* luathing) {
   luathing->new_usertype<SettingsClass>(
       "SettingsClass", sol::constructors<SettingsClass()>(), "resolutionx",
       &SettingsClass::resolutionx, "resolutiony", &SettingsClass::resolutiony,
-      "fov", &SettingsClass::fov, "fps", &SettingsClass::fps, "vsync",
-      &SettingsClass::vsync, "graphicsmode", &SettingsClass::graphicsmode,
-      "mousesensitivity", &SettingsClass::mousesensitivity, "autoreload",
+      "UIscaling", &SettingsClass::UIscaling, "fov", &SettingsClass::fov, "fps",
+      &SettingsClass::fps, "vsync", &SettingsClass::vsync, "graphicsmode",
+      &SettingsClass::graphicsmode, "mousesensitivity",
+      &SettingsClass::mousesensitivity, "autoreload",
       &SettingsClass::autoreload, "crunchyanimations",
       &SettingsClass::crunchyanimations);
 }

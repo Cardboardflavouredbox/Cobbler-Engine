@@ -25,6 +25,7 @@ enum cmdenums {
   SetIsDebug,             // Sets Debug.
   SpawnEntityCommand,     // Spawns Entity
   SpawnRagdollCommand,    // Spawns Ragdoll
+  SetUIScale,             // Sets UIScale
   CMDQuit                 // Quits game
 };
 
@@ -33,6 +34,15 @@ bool is_number(const std::string& s) {
     if (!std::isdigit(s[i])) return false;
   }
   return true;
+}
+
+bool is_float(const std::string& s) {
+  try {
+    std::stof(s);
+    return true;
+  } catch (...) {
+    return false;
+  }
 }
 
 const std::unordered_map<std::string, cmdenums> stringtoenums = {
@@ -64,6 +74,9 @@ const std::unordered_map<std::string, cmdenums> stringtoenums = {
     {"ragdoll", SpawnRagdollCommand},
     {"Spawn", SpawnEntityCommand},
     {"spawn", SpawnEntityCommand},
+    {"UIscale", SetUIScale},
+    {"UIScale", SetUIScale},
+    {"uiscale", SetUIScale},
     {"quit", CMDQuit},
     {"Quit", CMDQuit}};
 
@@ -147,6 +160,17 @@ void cmdprocess() {
             return;
           }
           Settings->fov = std::stoi(arg2);
+          break;
+        }
+        case SetUIScale: {
+          // move to next arguement
+          std::string arg2;
+          // checks if next arguement exists and is a number.
+          if (!(cmdstream >> arg2) || !(is_float(arg2))) {
+            cmdlines << ("Wrong Arguements!(UIscale)\n");
+            return;
+          }
+          Settings->UIscaling = std::stof(arg2);
           break;
         }
         case ConnectClient: {

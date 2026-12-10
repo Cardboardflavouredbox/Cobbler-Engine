@@ -31,7 +31,9 @@
 #endif
 
 void UITextInputBox::render() {
-  glm::vec2 realpos = getrealpos(anchor, pos, size);
+  float scaleamount = GetUIscaling();
+  glm::vec2 realsize = size * scaleamount;
+  glm::vec2 realpos = getrealpos(anchor, pos * scaleamount, realsize);
   switch (Settings->graphicsmode) {
     case OpenGL3:
     case OpenGL4: {
@@ -49,7 +51,8 @@ void UITextInputBox::render() {
       glUniform1f(glGetUniformLocation(shadertemp, "rotateangle"), 0);
       glUniform2f(glGetUniformLocation(shadertemp, "position"), realpos.x,
                   realpos.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "size"), size.x, size.y);
+      glUniform2f(glGetUniformLocation(shadertemp, "size"), realsize.x,
+                  realsize.y);
       // glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), realpos.x,
       //             realpos.y);
       // glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), realpos.x,
@@ -69,17 +72,17 @@ void UITextInputBox::render() {
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
+      glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
+      glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
+                 (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
+                 (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
 
       glEnd();
@@ -89,7 +92,9 @@ void UITextInputBox::render() {
 }
 
 void UITextInputBox::update() {
-  glm::vec2 realpos = getrealpos(anchor, pos, size);
+  float scaleamount = GetUIscaling();
+  glm::vec2 realsize = size * scaleamount;
+  glm::vec2 realpos = getrealpos(anchor, pos * scaleamount, realsize);
   if (LocalInputs->leftclick > 1) {
     float w = RendererGlobal->windowx, h = RendererGlobal->windowy,
           rtw = Settings->resolutionx, rth = Settings->resolutiony;
@@ -99,9 +104,9 @@ void UITextInputBox::update() {
     realpos *= sizetemp;
 
     if (realpos.x < LocalInputs->MousePos.x &&
-        realpos.x + size.x * sizetemp > LocalInputs->MousePos.x &&
+        realpos.x + realsize.x * sizetemp > LocalInputs->MousePos.x &&
         realpos.y < LocalInputs->MousePos.y &&
-        realpos.y + size.y * sizetemp > LocalInputs->MousePos.y) {
+        realpos.y + realsize.y * sizetemp > LocalInputs->MousePos.y) {
       textinputing = true;
     } else {
       textinputing = false;
@@ -110,7 +115,9 @@ void UITextInputBox::update() {
 }
 
 void UIimage::render() {
-  glm::vec2 realpos = getrealpos(anchor, pos, size);
+  float scaleamount = GetUIscaling();
+  glm::vec2 realsize = size * scaleamount;
+  glm::vec2 realpos = getrealpos(anchor, pos * scaleamount, realsize);
   switch (Settings->graphicsmode) {
     case OpenGL3:
     case OpenGL4: {
@@ -135,7 +142,8 @@ void UIimage::render() {
       glUniform1f(glGetUniformLocation(shadertemp, "rotateangle"), 0);
       glUniform2f(glGetUniformLocation(shadertemp, "position"), realpos.x,
                   realpos.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "size"), size.x, size.y);
+      glUniform2f(glGetUniformLocation(shadertemp, "size"), realsize.x,
+                  realsize.y);
       glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), uv.first.x,
                   uv.first.y);
       glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uv.second.x,
@@ -161,19 +169,19 @@ void UIimage::render() {
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
       glTexCoord2f(uv.second.x, uv.first.y);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
+      glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
       glTexCoord2f(uv.second.x, uv.second.y);
-      glVertex2f((realpos.x + size.x - Settings->resolutionx / 2) * 2 /
+      glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
+                 (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
       glTexCoord2f(uv.first.x, uv.second.y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
-                 (-realpos.y - size.y + Settings->resolutiony / 2) * 2 /
+                 (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
 
       glEnd();
@@ -185,8 +193,8 @@ void UIimage::render() {
       uv.first.y *= surface->h;
       uv.second.x *= surface->w;
       uv.second.y *= surface->h;
-      for (int i = 0; i < size.y; i++) {
-        for (int j = 0; j < size.x; j++) {
+      for (int i = 0; i < realsize.y; i++) {
+        for (int j = 0; j < realsize.x; j++) {
           uint8_t color = static_cast<uint8_t*>(surface->pixels)[int(
               uv.first.x + j + surface->pitch * (uv.first.y + i))];
           if (color > 0) {
@@ -207,7 +215,10 @@ void UIimage::render() {
 }
 
 void UItext::render() {
-  glm::vec2 realpos = getrealpos(anchor, pos, glm::vec2(0, 0));
+  float scaleamount = GetUIscaling();
+  float realsize = size * scaleamount;
+  glm::vec2 realpos =
+      getrealpos(anchor, pos * scaleamount, glm::vec2(realsize));
   int x = realpos.x, y = realpos.y;
   switch (Settings->graphicsmode) {
     case OpenGL3:
@@ -216,7 +227,7 @@ void UItext::render() {
         for (int i = string.length() - 1; i >= 0; i--) {
           if (string[i] == '\n') {
             x = realpos.x;
-            y -= 12 * size;
+            y -= 12 * realsize;
           } else {
             FT_UInt temp = FT_Get_Char_Index(Freetypething->FTface, string[i]);
             if (!Freetypething->Glyphmap.contains(temp)) {
@@ -227,11 +238,11 @@ void UItext::render() {
                   CreateGlyph(Freetypething->FTface->glyph);
             }
             CustomGlyphthing glyph = Freetypething->Glyphmap[temp];
-            x += glyph.offsetx * size;
-            int x2 = glyph.width * size, y2 = glyph.height * size;
+            x += glyph.offsetx * realsize;
+            int x2 = glyph.width * realsize, y2 = glyph.height * realsize;
 
-            x -= glyph.advancex * size;
-            y -= glyph.advancey * size;
+            x -= glyph.advancex * realsize;
+            y -= glyph.advancey * realsize;
 
             GLuint shadertemp = RendererGlobal->GLstuff->shaders["UI"];
             glUseProgram(shadertemp);
@@ -248,7 +259,7 @@ void UItext::render() {
                         0);
             glUniform1f(glGetUniformLocation(shadertemp, "rotateangle"), 0);
             glUniform2f(glGetUniformLocation(shadertemp, "position"), x,
-                        y + 12 - glyph.offsety);
+                        y + (12 - glyph.offsety) * realsize);
             glUniform2f(glGetUniformLocation(shadertemp, "size"), x2, y2);
             glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), 0, 0);
             glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), 1, 1);
@@ -262,7 +273,7 @@ void UItext::render() {
         for (int i = 0; i < string.length(); i++) {
           if (string[i] == '\n') {
             x = realpos.x;
-            y += 12 * size;
+            y += 12 * realsize;
           } else {
             FT_UInt temp = FT_Get_Char_Index(Freetypething->FTface, string[i]);
             if (!Freetypething->Glyphmap.contains(temp)) {
@@ -273,8 +284,8 @@ void UItext::render() {
                   CreateGlyph(Freetypething->FTface->glyph);
             }
             CustomGlyphthing glyph = Freetypething->Glyphmap[temp];
-            x += glyph.offsetx * size;
-            int x2 = glyph.width * size, y2 = glyph.height * size;
+            x += glyph.offsetx * realsize;
+            int x2 = glyph.width * realsize, y2 = glyph.height * realsize;
 
             GLuint shadertemp = RendererGlobal->GLstuff->shaders["UI"];
             glUseProgram(shadertemp);
@@ -288,7 +299,7 @@ void UItext::render() {
                         0);
             glUniform1f(glGetUniformLocation(shadertemp, "rotateangle"), 0);
             glUniform2f(glGetUniformLocation(shadertemp, "position"), x,
-                        y + 12 - glyph.offsety);
+                        y + (12 - glyph.offsety) * realsize);
             glUniform2f(glGetUniformLocation(shadertemp, "size"), x2, y2);
             glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), 0, 0);
             glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), 1, 1);
@@ -297,8 +308,8 @@ void UItext::render() {
                         rgba[1], rgba[2], rgba[3]);
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
-            x += glyph.advancex * size;
-            y += glyph.advancey * size;
+            x += glyph.advancex * realsize;
+            y += glyph.advancey * realsize;
           }
         }
       }
@@ -310,7 +321,7 @@ void UItext::render() {
         for (int i = string.length() - 1; i >= 0; i--) {
           if (string[i] == '\n') {
             x = realpos.x;
-            y -= 12 * size;
+            y -= 12 * realsize;
           } else {
             FT_UInt temp = FT_Get_Char_Index(Freetypething->FTface, string[i]);
             if (!Freetypething->Glyphmap.contains(temp)) {
@@ -321,11 +332,11 @@ void UItext::render() {
                   CreateGlyph(Freetypething->FTface->glyph);
             }
             CustomGlyphthing glyph = Freetypething->Glyphmap[temp];
-            x += glyph.offsetx * size;
-            int x2 = glyph.width * size, y2 = glyph.height * size;
+            x += glyph.offsetx * realsize;
+            int x2 = glyph.width * realsize, y2 = glyph.height * realsize;
 
-            x -= glyph.advancex * size;
-            y -= glyph.advancey * size;
+            x -= glyph.advancex * realsize;
+            y -= glyph.advancey * realsize;
 
             glEnable(GL_TEXTURE_2D);
             glBindTexture(GL_TEXTURE_2D,
@@ -335,25 +346,27 @@ void UItext::render() {
             glTexCoord2f(0, 0);
             glVertex2f((x - Settings->resolutionx / 2) * 2 /
                            (float)Settings->resolutionx,
-                       (-y + Settings->resolutiony / 2 - 12 + glyph.offsety) *
+                       (-y + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
                            2 / (float)Settings->resolutiony);
             glTexCoord2f(1, 0);
             glVertex2f((x + x2 - Settings->resolutionx / 2) * 2 /
                            (float)Settings->resolutionx,
-                       (-y + Settings->resolutiony / 2 - 12 + glyph.offsety) *
+                       (-y + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
                            2 / (float)Settings->resolutiony);
             glTexCoord2f(1, 1);
-            glVertex2f(
-                (x + x2 - Settings->resolutionx / 2) * 2 /
-                    (float)Settings->resolutionx,
-                (-y - y2 + Settings->resolutiony / 2 - 12 + glyph.offsety) * 2 /
-                    (float)Settings->resolutiony);
+            glVertex2f((x + x2 - Settings->resolutionx / 2) * 2 /
+                           (float)Settings->resolutionx,
+                       (-y - y2 + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
+                           2 / (float)Settings->resolutiony);
             glTexCoord2f(0, 1);
-            glVertex2f(
-                (x - Settings->resolutionx / 2) * 2 /
-                    (float)Settings->resolutionx,
-                (-y - y2 + Settings->resolutiony / 2 - 12 + glyph.offsety) * 2 /
-                    (float)Settings->resolutiony);
+            glVertex2f((x - Settings->resolutionx / 2) * 2 /
+                           (float)Settings->resolutionx,
+                       (-y - y2 + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
+                           2 / (float)Settings->resolutiony);
 
             glEnd();
           }
@@ -362,7 +375,7 @@ void UItext::render() {
         for (int i = 0; i < string.length(); i++) {
           if (string[i] == '\n') {
             x = realpos.x;
-            y += 12 * size;
+            y += 12 * realsize;
           } else {
             FT_UInt temp = FT_Get_Char_Index(Freetypething->FTface, string[i]);
             if (!Freetypething->Glyphmap.contains(temp)) {
@@ -373,8 +386,8 @@ void UItext::render() {
                   CreateGlyph(Freetypething->FTface->glyph);
             }
             CustomGlyphthing glyph = Freetypething->Glyphmap[temp];
-            x += glyph.offsetx * size;
-            int x2 = glyph.width * size, y2 = glyph.height * size;
+            x += glyph.offsetx * realsize;
+            int x2 = glyph.width * realsize, y2 = glyph.height * realsize;
 
             glEnable(GL_TEXTURE_2D);
             glBindTexture(GL_TEXTURE_2D,
@@ -384,30 +397,32 @@ void UItext::render() {
             glTexCoord2f(0, 0);
             glVertex2f((x - Settings->resolutionx / 2) * 2 /
                            (float)Settings->resolutionx,
-                       (-y + Settings->resolutiony / 2 - 12 + glyph.offsety) *
+                       (-y + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
                            2 / (float)Settings->resolutiony);
             glTexCoord2f(1, 0);
             glVertex2f((x + x2 - Settings->resolutionx / 2) * 2 /
                            (float)Settings->resolutionx,
-                       (-y + Settings->resolutiony / 2 - 12 + glyph.offsety) *
+                       (-y + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
                            2 / (float)Settings->resolutiony);
             glTexCoord2f(1, 1);
-            glVertex2f(
-                (x + x2 - Settings->resolutionx / 2) * 2 /
-                    (float)Settings->resolutionx,
-                (-y - y2 + Settings->resolutiony / 2 - 12 + glyph.offsety) * 2 /
-                    (float)Settings->resolutiony);
+            glVertex2f((x + x2 - Settings->resolutionx / 2) * 2 /
+                           (float)Settings->resolutionx,
+                       (-y - y2 + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
+                           2 / (float)Settings->resolutiony);
             glTexCoord2f(0, 1);
-            glVertex2f(
-                (x - Settings->resolutionx / 2) * 2 /
-                    (float)Settings->resolutionx,
-                (-y - y2 + Settings->resolutiony / 2 - 12 + glyph.offsety) * 2 /
-                    (float)Settings->resolutiony);
+            glVertex2f((x - Settings->resolutionx / 2) * 2 /
+                           (float)Settings->resolutionx,
+                       (-y - y2 + Settings->resolutiony / 2 +
+                        (-12 + glyph.offsety) * realsize) *
+                           2 / (float)Settings->resolutiony);
 
             glEnd();
 
-            x += glyph.advancex * size;
-            y += glyph.advancey * size;
+            x += glyph.advancex * realsize;
+            y += glyph.advancey * realsize;
           }
         }
       }
@@ -418,6 +433,10 @@ void UItext::render() {
 
 void UIDamageIndicator::render() {
   glm::vec2 realpos = getrealpos(anchor, pos, glm::vec2(0, 0));
+
+  float scaleamount = GetUIscaling();
+  glm::vec2 realsize = size * scaleamount;
+
   switch (Settings->graphicsmode) {
     case OpenGL3:
     case OpenGL4: {
@@ -442,7 +461,8 @@ void UIDamageIndicator::render() {
                     Settings->resolutionx, Settings->resolutiony);
         glUniform2f(glGetUniformLocation(shadertemp, "position"), realpos.x,
                     realpos.y);
-        glUniform2f(glGetUniformLocation(shadertemp, "size"), size.x, size.y);
+        glUniform2f(glGetUniformLocation(shadertemp, "size"), realsize.x,
+                    realsize.y);
         glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), 0, 0);
         glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), 1, 1);
         glUniform2f(glGetUniformLocation(shadertemp, "rotationoffset"), -32, 0);

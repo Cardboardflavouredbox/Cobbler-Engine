@@ -88,6 +88,16 @@ bool textinputing;
 std::stringstream cmdlines;
 std::string cmdcurrentinput;
 
+float GetUIscaling() {
+  if (Settings->UIscaling <= 0) {
+    float x = Settings->resolutionx / 1280.f;
+    float y = Settings->resolutiony / 720.f;
+    if (x > y) x = y;
+    return x;
+  }
+  return Settings->UIscaling;
+}
+
 uint32_t EntityMapEmptyIndex() {
   if (!Entities.contains(0)) {
     return 0;

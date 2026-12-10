@@ -15,6 +15,7 @@ enum Renderertype { Software, OpenGL1, OpenGL3, OpenGL4, Vulkan };
 
 struct SettingsClass {
   uint16_t resolutionx = 1280, resolutiony = 720;
+  float UIscaling = 0;  // 0 == auto
   int fov = 90;
   int fps = 60;
   bool vsync = false;
@@ -26,3 +27,7 @@ struct SettingsClass {
 };
 
 LIB_API extern SettingsClass* Settings;
+
+extern "C" {
+LIB_API float GetUIscaling();
+}

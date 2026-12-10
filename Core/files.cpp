@@ -53,10 +53,10 @@ void SaveSettings() {
     return;
   }
 
-  fprintf(file, "%d %d %d %f %f %hu %hu %d", Settings->fov, Settings->fps,
+  fprintf(file, "%d %d %d %f %f %hu %hu %f %d", Settings->fov, Settings->fps,
           Settings->graphicsmode, Settings->mousesensitivity.x,
           Settings->mousesensitivity.y, Settings->resolutionx,
-          Settings->resolutiony, Settings->vsync);
+          Settings->resolutiony, Settings->UIscaling, Settings->vsync);
 
   fclose(file);
   SDL_Log("Saved settings!");
@@ -77,10 +77,10 @@ void LoadSettings() {
     return;
   }
   int vsync;
-  fscanf(file, "%d %d %d %f %f %hu %hu %d", &Settings->fov, &Settings->fps,
+  fscanf(file, "%d %d %d %f %f %hu %hu %f %d", &Settings->fov, &Settings->fps,
          &Settings->graphicsmode, &Settings->mousesensitivity.x,
          &Settings->mousesensitivity.y, &Settings->resolutionx,
-         &Settings->resolutiony, &vsync);
+         &Settings->resolutiony, &Settings->UIscaling, &vsync);
   Settings->vsync = vsync;
 
   fclose(file);
@@ -512,6 +512,13 @@ bool setRenderer() {
   // load all the textures in the textures folder
   for (const auto& entry : std::filesystem::directory_iterator(
            Global->GameFolder.string() + "/textures/")) {
+    if (entry.is_regular_file()) {
+      if (!loadPNG(entry.path())) SDL_Log("Texture load fail!");
+    }
+  }
+
+  for (const auto& entry : std::filesystem::directory_iterator(
+           Global->GameFolder.string() + "/textures/UI")) {
     if (entry.is_regular_file()) {
       if (!loadPNG(entry.path())) SDL_Log("Texture load fail!");
     }
@@ -1063,7 +1070,17 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
   return true;
 }
 
+// UI LUA get functions
 bool GetPause() { return Global->pause; }
+
+std::u32string GetCmdLines() {
+  std::string s = cmdlines.str();
+  return std::u32string(s.begin(), s.end());
+}
+
+std::u32string GetCmdCurrentInput() {
+  return std::u32string(cmdcurrentinput.begin(), cmdcurrentinput.end());
+}
 
 // overall initialization function.
 bool init() {
@@ -1477,7 +1494,11 @@ bool init() {
   UILuaSet(&UIGlobalStuff->lua);
 
   UIGlobalStuff->lua["Settings"] = Settings;
+
   UIGlobalStuff->lua["GetPause"] = GetPause;
+  UIGlobalStuff->lua["GetCmdLines"] = GetCmdLines;
+  UIGlobalStuff->lua["GetCmdCurrentInput"] = GetCmdCurrentInput;
+
   UIGlobalStuff->luaupdate = UIGlobalStuff->lua["luaupdate"];
   UIGlobalStuff->lualateupdate = UIGlobalStuff->lua["lualateupdate"];
   UIGlobalStuff->lua["UIlist"] = &UIGlobalStuff->UIlist;
