@@ -125,14 +125,15 @@ void UIimage::render() {
       glUseProgram(shadertemp);
       glBindVertexArray(RendererGlobal->GLstuff->emptyVAO);
 
+      glActiveTexture(GL_TEXTURE0);
       if (texturename == "") {
         glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 0);
       } else {
         glUniform1i(glGetUniformLocation(shadertemp, "textureexists"), 1);
+        glBindTexture(GL_TEXTURE_2D,
+                      RendererGlobal->GLstuff->textures[texturename]);
       }
-      glActiveTexture(GL_TEXTURE0);
-      glBindTexture(GL_TEXTURE_2D,
-                    RendererGlobal->GLstuff->textures[texturename]);
+
       glUniform1i(glGetUniformLocation(shadertemp, "TextureInput"), 0);
 
       glUniform2i(glGetUniformLocation(shadertemp, "screensize"),
@@ -144,10 +145,8 @@ void UIimage::render() {
                   realpos.y);
       glUniform2f(glGetUniformLocation(shadertemp, "size"), realsize.x,
                   realsize.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), uv.first.x,
-                  uv.first.y);
-      glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uv.second.x,
-                  uv.second.y);
+      glUniform2f(glGetUniformLocation(shadertemp, "uvpos"), uv[0].x, uv[0].y);
+      glUniform2f(glGetUniformLocation(shadertemp, "uvsize"), uv[1].x, uv[1].y);
       glUniform4f(glGetUniformLocation(shadertemp, "baseColor"), rgba[0],
                   rgba[1], rgba[2], rgba[3]);
       glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -163,22 +162,22 @@ void UIimage::render() {
       }
       glBegin(GL_QUADS);
       glColor4f(rgba[0], rgba[1], rgba[2], rgba[3]);
-      glTexCoord2f(uv.first.x, uv.first.y);
+      glTexCoord2f(uv[0].x, uv[0].y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv.second.x, uv.first.y);
+      glTexCoord2f(uv[1].x, uv[0].y);
       glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv.second.x, uv.second.y);
+      glTexCoord2f(uv[1].x, uv[1].y);
       glVertex2f((realpos.x + realsize.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
                      (float)Settings->resolutiony);
-      glTexCoord2f(uv.first.x, uv.second.y);
+      glTexCoord2f(uv[0].x, uv[1].y);
       glVertex2f((realpos.x - Settings->resolutionx / 2) * 2 /
                      (float)Settings->resolutionx,
                  (-realpos.y - realsize.y + Settings->resolutiony / 2) * 2 /
@@ -189,14 +188,14 @@ void UIimage::render() {
     }
     case Software: {
       SDL_Surface* surface = RendererGlobal->SRstuff->textures[texturename];
-      uv.first.x *= surface->w;
-      uv.first.y *= surface->h;
-      uv.second.x *= surface->w;
-      uv.second.y *= surface->h;
+      uv[0].x *= surface->w;
+      uv[0].y *= surface->h;
+      uv[1].x *= surface->w;
+      uv[1].y *= surface->h;
       for (int i = 0; i < realsize.y; i++) {
         for (int j = 0; j < realsize.x; j++) {
           uint8_t color = static_cast<uint8_t*>(surface->pixels)[int(
-              uv.first.x + j + surface->pitch * (uv.first.y + i))];
+              uv[0].x + j + surface->pitch * (uv[0].y + i))];
           if (color > 0) {
             RendererGlobal->SRstuff
                 ->pixelsdepth[((int)realpos.x + j) +

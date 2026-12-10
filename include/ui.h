@@ -61,7 +61,7 @@ struct LIB_API UITextInputBox : public UIthing {
 struct LIB_API UIimage : public UIthing {
   std::array<float, 4> rgba;
   glm::vec2 size;
-  std::pair<glm::vec2, glm::vec2> uv;
+  std::array<glm::vec2, 2> uv;
   std::string texturename;
   void update() {}
   void render();
