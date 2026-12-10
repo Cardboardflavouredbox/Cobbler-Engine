@@ -243,7 +243,8 @@ void UILuaSet(sol::state* luathing) {
   );
 
   luathing->new_usertype<UIthing>("UIthing", sol::no_constructor, "pos",
-                                  &UIthing::pos, "anchor", &UIthing::anchor);
+                                  &UIthing::pos, "anchor", &UIthing::anchor,
+                                  "Mask", &UIthing::Mask);
 
   luathing->new_usertype<UITextInputBox>(
       "UITextInputBox", sol::constructors<UITextInputBox()>(),

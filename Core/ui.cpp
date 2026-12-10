@@ -522,29 +522,37 @@ glm::vec2 getrealpos(anchorpos anchor, glm::vec2 pos, glm::vec2 size) {
 }
 
 UITextInputBox* AddUITextInputBox(std::string UIname) {
-  UIGlobalStuff->UImap[UIname];
   UITextInputBox* result = new UITextInputBox();
+  if (UIname == "") return result;
+
+  UIGlobalStuff->UImap[UIname];
 
   UIGlobalStuff->UImap[UIname].push_back(result);
   return result;
 }
 UIimage* AddUIimage(std::string UIname) {
-  UIGlobalStuff->UImap[UIname];
   UIimage* result = new UIimage();
+  if (UIname == "") return result;
+
+  UIGlobalStuff->UImap[UIname];
 
   UIGlobalStuff->UImap[UIname].push_back(result);
   return result;
 }
 UItext* AddUItext(std::string UIname) {
-  UIGlobalStuff->UImap[UIname];
   UItext* result = new UItext();
+  if (UIname == "") return result;
+
+  UIGlobalStuff->UImap[UIname];
 
   UIGlobalStuff->UImap[UIname].push_back(result);
   return result;
 }
 UIDamageIndicator* AddUIDamageIndicator(std::string UIname) {
-  UIGlobalStuff->UImap[UIname];
   UIDamageIndicator* result = new UIDamageIndicator();
+  if (UIname == "") return result;
+
+  UIGlobalStuff->UImap[UIname];
 
   UIGlobalStuff->UImap[UIname].push_back(result);
   return result;

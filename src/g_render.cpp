@@ -97,10 +97,8 @@ bool frustumcheck(const glm::vec3& pos, float radius) {
 
 void render3DUI() {
   for (int i = 0; i < UIGlobalStuff->UIlist.size(); i++) {
-    int len = UIGlobalStuff->UImap3D[UIGlobalStuff->UIlist[i]].size();
-    for (int j = 0; j < len; j++) {
-      Modeltransform* model =
-          UIGlobalStuff->UImap3D[UIGlobalStuff->UIlist[i]][j]->modeltrans;
+    for (auto& uithing : UIGlobalStuff->UImap3D[UIGlobalStuff->UIlist[i]]) {
+      Modeltransform* model = uithing->modeltrans;
 
       renderModelGroup(model, model->names, true, renderdeltaTime);
     }
@@ -109,10 +107,20 @@ void render3DUI() {
 
 void render2DUI() {
   for (int i = 0; i < UIGlobalStuff->UIlist.size(); i++) {
-    int len = UIGlobalStuff->UImap[UIGlobalStuff->UIlist[i]].size();
-    for (int j = 0; j < len; j++) {
+    for (auto& uithing : UIGlobalStuff->UImap[UIGlobalStuff->UIlist[i]]) {
+      if (uithing->Mask != NULL) {
+        glEnable(GL_STENCIL_TEST);
+        if (Settings->graphicsmode == OpenGL1) glDisable(GL_TEXTURE_2D);
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+        glStencilFunc(GL_ALWAYS, 1, 0xFF);
+        uithing->Mask->render();
+        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+        glStencilFunc(GL_EQUAL, 1, 0xFF);
+      }
+
       if (Settings->graphicsmode == OpenGL1) glDisable(GL_TEXTURE_2D);
-      UIGlobalStuff->UImap[UIGlobalStuff->UIlist[i]].at(j)->render();
+      uithing->render();
+      glDisable(GL_STENCIL_TEST);
     }
   }
 }

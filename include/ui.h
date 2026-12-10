@@ -25,13 +25,22 @@ struct UIthing {
   anchorpos anchor = middlemiddle;
   virtual void update() = 0;
   virtual void render() = 0;
-  virtual ~UIthing() {}  // delete thingy
+  UIthing* Mask = NULL;
+  virtual ~UIthing() {  // delete thingy
+    if (Mask != NULL) delete (Mask);
+  }
 };
 
 struct UI3Dthing {
   Modeltransform* modeltrans;
   virtual void update() = 0;
-  virtual ~UI3Dthing() { delete modeltrans; }
+
+  UIthing* Mask = NULL;
+
+  virtual ~UI3Dthing() {
+    delete modeltrans;
+    if (Mask != NULL) delete (Mask);
+  }
 };
 
 struct UIGlobalClass {
