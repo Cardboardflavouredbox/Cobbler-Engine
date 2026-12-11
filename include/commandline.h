@@ -20,4 +20,5 @@ extern LIB_API std::string cmdcurrentinput;
 
 extern "C" {
 LIB_API void pushcmd();
+LIB_API void cmdprocess(std::string input);
 }

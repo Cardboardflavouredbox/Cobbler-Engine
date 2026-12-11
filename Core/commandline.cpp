@@ -9,24 +9,29 @@
 #include "network.h"
 #include "networkextern.h"
 #include "ragdoll.h"
+#include "render.h"
 #include "settings.h"
 
 // enums for arguements.
 enum cmdenums {
+  // Settings
   SetRendererAsVulkan,    // Sets Renderer to Vulkan.
   SetRendererAsOpenGL,    // Sets Renderer to OpenGL.
   SetRendererAsSoftware,  // THIS WILL BE REMOVED EVENTUALLY.
   SetFPS,                 // Sets Frame rate.
   SetFOV,                 // Sets field of view.
   SetVsync,               // Sets Vsync
-  ConnectClient,          // Set the IP of the server as a client.
-  HostServer,             // Set if you are the server or not.
-  DisconnectClient,       // Disconnects Client.
-  SetIsDebug,             // Sets Debug.
-  SpawnEntityCommand,     // Spawns Entity
-  SpawnRagdollCommand,    // Spawns Ragdoll
   SetUIScale,             // Sets UIScale
-  CMDQuit                 // Quits game
+  SetCrunchyAnim,         // Sets crunchyanimations
+  SetResolution,          // Sets resolution, x first, y second.
+  // Not Settings lmao
+  SetIsDebug,           // Sets Debug.
+  ConnectClient,        // Set the IP of the server as a client.
+  HostServer,           // Set if you are the server or not.
+  DisconnectClient,     // Disconnects Client.
+  SpawnEntityCommand,   // Spawns Entity
+  SpawnRagdollCommand,  // Spawns Ragdoll
+  CMDQuit               // Quits game
 };
 
 bool is_number(const std::string& s) {
@@ -60,6 +65,13 @@ const std::unordered_map<std::string, cmdenums> stringtoenums = {
     {"fps", SetFPS},
     {"fov", SetFOV},
     {"vsync", SetVsync},
+    {"Crunchyanim", SetCrunchyAnim},
+    {"CrunchyAnim", SetCrunchyAnim},
+    {"crunchyanim", SetCrunchyAnim},
+    {"Resolution", SetResolution},
+    {"resolution", SetResolution},
+    {"Res", SetResolution},
+    {"res", SetResolution},
     {"IP", ConnectClient},
     {"ip", ConnectClient},
     {"ServerIP", ConnectClient},
@@ -80,10 +92,11 @@ const std::unordered_map<std::string, cmdenums> stringtoenums = {
     {"quit", CMDQuit},
     {"Quit", CMDQuit}};
 
-void cmdprocess() {
-  std::stringstream cmdstream(cmdcurrentinput);
-  cmdcurrentinput.clear();
+void cmdprocess(std::string input) {
+  cmdlines << input << "\n";
+  std::stringstream cmdstream(input);
   std::string arg;
+  bool RenderReset = false;
   while (cmdstream >> arg) {
     SDL_Log("arg: %s", arg.c_str());
     if (stringtoenums.contains(arg)) {
@@ -98,10 +111,12 @@ void cmdprocess() {
           break;
         }
         case SetRendererAsVulkan: {
+          RenderReset = true;
           Settings->graphicsmode = Vulkan;
           break;
         }
         case SetRendererAsOpenGL: {
+          RenderReset = true;
           // move to next arguement
           std::string arg2;
           // checks if next arguement exists and is a number.
@@ -126,6 +141,7 @@ void cmdprocess() {
           break;
         }
         case SetRendererAsSoftware: {
+          RenderReset = true;
           Settings->graphicsmode = Software;
           break;
         }
@@ -138,6 +154,47 @@ void cmdprocess() {
             return;
           }
           Settings->vsync = std::stoi(arg2);
+          break;
+        }
+        case SetCrunchyAnim: {
+          // move to next arguement
+          std::string arg2;
+          // checks if next arguement exists and is a number.
+          if (!(cmdstream >> arg2) || !(is_number(arg2))) {
+            cmdlines << ("Wrong Arguements!(Crunchyanim)\n");
+            return;
+          }
+          Settings->crunchyanimations = std::stoi(arg2);
+          break;
+        }
+        case SetResolution: {
+          // move to next arguement
+          std::string arg2;
+          // checks if next arguement exists and is a number.
+          if (!(cmdstream >> arg2) || !(is_number(arg2))) {
+            cmdlines << ("Wrong Arguements!(Resolution)\n");
+            return;
+          }
+          Settings->resolutionx = std::stoi(arg2);
+          arg2.clear();
+          if (!(cmdstream >> arg2) || !(is_number(arg2))) {
+            cmdlines << ("Wrong Arguements!(Resolution)\n");
+            return;
+          }
+          Settings->resolutiony = std::stoi(arg2);
+
+          if (Settings->graphicsmode == OpenGL1) {
+            GLsetviewportdata();
+          } else if (Settings->graphicsmode == OpenGL3 ||
+                     Settings->graphicsmode == OpenGL4) {
+            GLsetviewportdata();
+
+            glDeleteFramebuffers(1, &RendererGlobal->GLstuff->FBO);
+            glDeleteTextures(1, &RendererGlobal->GLstuff->FBTexture);
+            glDeleteRenderbuffers(1, &RendererGlobal->GLstuff->RBO);
+
+            CreateFBOstuff();
+          }
           break;
         }
         case SetFPS: {
@@ -303,9 +360,13 @@ void cmdprocess() {
     }
     if (!IsRunning) break;
   }
+
+  if (RenderReset && RendererGlobal) {
+    cmdlines << "Save the Settings and restart the game to Apply Settings!\n";
+  }
 }
 
 void pushcmd() {
-  cmdlines << cmdcurrentinput << "\n";
-  cmdprocess();
+  cmdprocess(cmdcurrentinput);
+  cmdcurrentinput.clear();
 }

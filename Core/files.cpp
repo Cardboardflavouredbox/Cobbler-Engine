@@ -89,14 +89,11 @@ void LoadSettings() {
 
 // renderer free function
 void freeRenderer() {
-  SDL_DestroyWindow(RendererGlobal->window);
+  if (RendererGlobal->window != NULL) SDL_DestroyWindow(RendererGlobal->window);
 
-  switch (Settings->graphicsmode) {
-    case Vulkan: {
-      break;
-    }
-    case OpenGL4:
-    case OpenGL3: {
+  if (RendererGlobal->GLstuff != NULL) {
+    if (Settings->graphicsmode == OpenGL4 ||
+        Settings->graphicsmode == OpenGL3) {
       for (auto& i : RendererGlobal->GLstuff->GlMapObjects) {
         glDeleteVertexArrays(1, &i.VAOthing);
         glDeleteBuffers(1, &i.VBOthing);
@@ -126,13 +123,11 @@ void freeRenderer() {
 
       glDeleteTextures(1, &RendererGlobal->GLstuff->FBTexture);
 
+      glDeleteRenderbuffers(1, &RendererGlobal->GLstuff->RBO);
+
       SDL_GL_DestroyContext(RendererGlobal->GLstuff->GLContext);
 
-      // delete opengl pointer
-      delete (RendererGlobal->GLstuff);
-      break;
-    }
-    case OpenGL1: {
+    } else {
       // free textures
       glDeleteLists(RendererGlobal->GLstuff->MapGLlist, 1);
       for (auto& [key, value] : RendererGlobal->GLstuff->textures) {
@@ -142,21 +137,20 @@ void freeRenderer() {
         glDeleteTextures(1, &value.GLTexture);
       }
       SDL_GL_DestroyContext(RendererGlobal->GLstuff->GLContext);
-
-      // delete opengl pointer
-      delete (RendererGlobal->GLstuff);
-      break;
     }
-    case Software: {
-      SDL_DestroyPalette(RendererGlobal->SRstuff->palette);
-      SDL_DestroyRenderer(RendererGlobal->SRstuff->renderer);
-      SDL_DestroySurface(RendererGlobal->SRstuff->render_target);
-      for (auto& [key, value] : RendererGlobal->SRstuff->textures) {
-        SDL_DestroySurface(value);
-      }
-      delete (RendererGlobal->SRstuff);
-      break;
+    // delete opengl pointer
+    delete (RendererGlobal->GLstuff);
+    RendererGlobal->GLstuff = NULL;
+  }
+  if (RendererGlobal->SRstuff != NULL) {
+    SDL_DestroyPalette(RendererGlobal->SRstuff->palette);
+    SDL_DestroyRenderer(RendererGlobal->SRstuff->renderer);
+    SDL_DestroySurface(RendererGlobal->SRstuff->render_target);
+    for (auto& [key, value] : RendererGlobal->SRstuff->textures) {
+      SDL_DestroySurface(value);
     }
+    delete (RendererGlobal->SRstuff);
+    RendererGlobal->SRstuff = NULL;
   }
 }
 
@@ -341,6 +335,37 @@ GLuint LoadShaders(std::vector<std::filesystem::path> file_paths) {
   return ProgramID;
 }
 
+void CreateFBOstuff() {
+  glGenFramebuffers(1, &RendererGlobal->GLstuff->FBO);
+  glBindFramebuffer(GL_FRAMEBUFFER, RendererGlobal->GLstuff->FBO);
+
+  glGenTextures(1, &RendererGlobal->GLstuff->FBTexture);
+  glBindTexture(GL_TEXTURE_2D, RendererGlobal->GLstuff->FBTexture);
+
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Settings->resolutionx,
+               Settings->resolutiony, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         RendererGlobal->GLstuff->FBTexture, 0);
+
+  glGenRenderbuffers(1, &RendererGlobal->GLstuff->RBO);
+  glBindRenderbuffer(GL_RENDERBUFFER, RendererGlobal->GLstuff->RBO);
+  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8,
+                        Settings->resolutionx, Settings->resolutiony);
+  glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+  glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                            GL_RENDERBUFFER, RendererGlobal->GLstuff->RBO);
+
+  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    SDL_Log("FRAMEBUFFER NOT COMPLETE!");
+  }
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
 // renderer initialization code
 bool setRenderer() {
   switch (Settings->graphicsmode) {
@@ -465,35 +490,7 @@ bool setRenderer() {
       glLoadIdentity();
       glFrustum(-1.0f, 1.0f, -1.0f, 1.0f, 0.1f, 256.f);
     } else {
-      glGenFramebuffers(1, &RendererGlobal->GLstuff->FBO);
-      glBindFramebuffer(GL_FRAMEBUFFER, RendererGlobal->GLstuff->FBO);
-
-      glGenTextures(1, &RendererGlobal->GLstuff->FBTexture);
-      glBindTexture(GL_TEXTURE_2D, RendererGlobal->GLstuff->FBTexture);
-
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Settings->resolutionx,
-                   Settings->resolutiony, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-      glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                             GL_TEXTURE_2D, RendererGlobal->GLstuff->FBTexture,
-                             0);
-
-      glGenRenderbuffers(1, &RendererGlobal->GLstuff->RBO);
-      glBindRenderbuffer(GL_RENDERBUFFER, RendererGlobal->GLstuff->RBO);
-      glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8,
-                            Settings->resolutionx, Settings->resolutiony);
-      glBindRenderbuffer(GL_RENDERBUFFER, 0);
-
-      glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-                                GL_RENDERBUFFER, RendererGlobal->GLstuff->RBO);
-
-      if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        SDL_Log("FRAMEBUFFER NOT COMPLETE!");
-      }
-      glBindFramebuffer(GL_FRAMEBUFFER, 0);
+      CreateFBOstuff();
     }
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -765,6 +762,26 @@ void OpenGLCreateObjects() {
 
   glBindBuffer(GL_ARRAY_BUFFER, 0);
   glBindVertexArray(0);
+}
+
+void GLsetviewportdata() {
+  float w = RendererGlobal->windowx, h = RendererGlobal->windowy,
+        rtw = Settings->resolutionx, rth = Settings->resolutiony;
+  float size = w / rtw;
+  if (size > h / rth) size = h / rth;
+
+  rtw *= size;
+  rth *= size;
+
+  w /= 2.f;
+  h /= 2.f;
+  w -= rtw / 2.f;
+  h -= rth / 2.f;
+
+  RendererGlobal->viewportdata[0] = std::roundf(w);
+  RendererGlobal->viewportdata[1] = std::roundf(h);
+  RendererGlobal->viewportdata[2] = std::roundf(rtw);
+  RendererGlobal->viewportdata[3] = std::roundf(rth);
 }
 
 // arguements processing.
@@ -1086,8 +1103,7 @@ std::u32string GetCmdCurrentInput() {
 bool init() {
   // initialize SDL
   if (!SDL_SetAppMetadata(Global->LoadedStuff->GameName.c_str(), "0.1",
-                          "com.example.myapp") ||
-      !SDL_Init(SDL_INIT_VIDEO))
+                          "com.example.myapp"))
     return false;
   SDL_Log("SDL initialized");
 
@@ -1468,23 +1484,7 @@ bool init() {
   SDL_GetWindowSizeInPixels(RendererGlobal->window, &RendererGlobal->windowx,
                             &RendererGlobal->windowy);
 
-  float w = RendererGlobal->windowx, h = RendererGlobal->windowy,
-        rtw = Settings->resolutionx, rth = Settings->resolutiony;
-  float size = w / rtw;
-  if (size > h / rth) size = h / rth;
-
-  rtw *= size;
-  rth *= size;
-
-  w /= 2.f;
-  h /= 2.f;
-  w -= rtw / 2.f;
-  h -= rth / 2.f;
-
-  RendererGlobal->viewportdata[0] = std::roundf(w);
-  RendererGlobal->viewportdata[1] = std::roundf(h);
-  RendererGlobal->viewportdata[2] = std::roundf(rtw);
-  RendererGlobal->viewportdata[3] = std::roundf(rth);
+  GLsetviewportdata();
 
   UIGlobalStuff->lua.open_libraries(sol::lib::base);
 

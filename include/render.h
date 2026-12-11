@@ -28,7 +28,7 @@
 #endif
 
 struct RendererStuff {
-  SDL_Window* window;
+  SDL_Window* window = NULL;
 
   int windowx = 320, windowy = 200;
 
@@ -46,7 +46,7 @@ struct RendererStuff {
     std::vector<unsigned short> pixelsdepth;
   };
 
-  SoftwareRenderer* SRstuff;
+  SoftwareRenderer* SRstuff = NULL;
 
   struct OpenGLRenderer {
     SDL_GLContext GLContext;
@@ -74,7 +74,7 @@ struct RendererStuff {
     GLuint FBO, RBO, FBTexture;
     GLObject GLFrameBufferthing;
   };
-  OpenGLRenderer* GLstuff;
+  OpenGLRenderer* GLstuff = NULL;
 
   // struct VulkanRenderer {
   //   vk::raii::Context context;
@@ -112,4 +112,7 @@ LIB_API void DrawTri(std::string texture, glm::vec3 rawvectors[],
                      glm::vec2 UVs[]);
 
 LIB_API GLuint LoadShaders(std::vector<std::filesystem::path> file_paths);
+
+LIB_API void GLsetviewportdata();
+LIB_API void CreateFBOstuff();
 }

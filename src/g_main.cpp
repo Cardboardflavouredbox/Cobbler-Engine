@@ -63,6 +63,8 @@ int main(int argc, char* argv[]) {
   // Your Global is running? You better go catch it.
   IsRunning = true;
 
+  if (!SDL_Init(SDL_INIT_VIDEO)) return -1;
+
   std::vector<std::string> args;
   args.resize(argc);
   for (int i = 0; i < argc; i++)
