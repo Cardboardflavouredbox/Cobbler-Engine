@@ -1494,6 +1494,7 @@ bool init() {
   UILuaSet(&UIGlobalStuff->lua);
 
   UIGlobalStuff->lua["Settings"] = Settings;
+  UIGlobalStuff->lua["LocalPlayer"] = LocalPlayer;
 
   UIGlobalStuff->lua["GetPause"] = GetPause;
   UIGlobalStuff->lua["GetCmdLines"] = GetCmdLines;

@@ -105,6 +105,23 @@ void LuaVec2Set(sol::state* luathing) {
           }));
 }
 
+void LuaEntitySet(sol::state* luathing) {
+  luathing->new_usertype<Entity>(
+      "Entity", sol::constructors<Entity()>(), "name", &Entity::name, "respawn",
+      &Entity::respawn, "Collided", &Entity::Collided, "gravity",
+      &Entity::gravity, "invincible", &Entity::invincible, "movespeed",
+      &Entity::movespeed, "jumpheight", &Entity::jumpheight, "cameraoffset",
+      &Entity::cameraoffset, "cameraheadoffset", &Entity::cameraheadoffset,
+      "EntityIndex", &Entity::EntityIndex, "hitboxradius",
+      &Entity::hitboxradius, "hitboxlength", &Entity::hitboxlength, "teamindex",
+      &Entity::teamindex, "maxhp", &Entity::maxhp, "hp", &Entity::hp,
+      "position", &Entity::position, "dir", &Entity::dir, "velocityvec3",
+      &Entity::velocityvec3, "State", &Entity::State, "movevec2",
+      &Entity::movevec2, "IsGrounded", &Entity::IsGrounded, "collisionpushaway",
+      &Entity::collisionpushaway, "SourceEntity", &Entity::SourceEntity,
+      "anydata", &Entity::anydata, "respawned", &Entity::respawned);
+}
+
 void LuaSet(sol::state* luathing) {
   LuaVec3Set(luathing);
   LuaVec2Set(luathing);
@@ -203,20 +220,7 @@ void LuaSet(sol::state* luathing) {
       &Modeltransform::lookdir, "rot", &Modeltransform::rot, "actions",
       &Modeltransform::actions);
 
-  luathing->new_usertype<Entity>(
-      "Entity", sol::constructors<Entity()>(), "name", &Entity::name, "respawn",
-      &Entity::respawn, "Collided", &Entity::Collided, "gravity",
-      &Entity::gravity, "invincible", &Entity::invincible, "movespeed",
-      &Entity::movespeed, "jumpheight", &Entity::jumpheight, "cameraoffset",
-      &Entity::cameraoffset, "cameraheadoffset", &Entity::cameraheadoffset,
-      "EntityIndex", &Entity::EntityIndex, "hitboxradius",
-      &Entity::hitboxradius, "hitboxlength", &Entity::hitboxlength, "teamindex",
-      &Entity::teamindex, "maxhp", &Entity::maxhp, "hp", &Entity::hp,
-      "position", &Entity::position, "dir", &Entity::dir, "velocityvec3",
-      &Entity::velocityvec3, "State", &Entity::State, "movevec2",
-      &Entity::movevec2, "IsGrounded", &Entity::IsGrounded, "collisionpushaway",
-      &Entity::collisionpushaway, "SourceEntity", &Entity::SourceEntity,
-      "anydata", &Entity::anydata, "respawned", &Entity::respawned);
+  LuaEntitySet(luathing);
 
   luathing->new_usertype<playerinputs>(
       "playerinputs", sol::constructors<playerinputs()>(), "lookdir",
@@ -283,4 +287,6 @@ void UILuaSet(sol::state* luathing) {
       &SettingsClass::mousesensitivity, "autoreload",
       &SettingsClass::autoreload, "crunchyanimations",
       &SettingsClass::crunchyanimations);
+
+  LuaEntitySet(luathing);
 }
