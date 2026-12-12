@@ -251,6 +251,10 @@ void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
 
     actionapplystruct actionresult;
 
+    if (int(actionposething.lerpamount) < 0 ||
+        int(actionposething.lerpamount) + 1 >= actionposething.posecode.size())
+      actionposething.lerpamount = 0;
+
     if (actionposething.lerpamount == std::floorf(actionposething.lerpamount)) {
       actionresult.actioncode[0] =
           actionposething.posecode[int(actionposething.lerpamount)];

@@ -31,8 +31,8 @@ struct EntitySpawnInfo {
   uint32_t EntityIndex;
   std::string name;
   int State;
-  std::array<float, 3> position, velocityvec3;
-  std::array<float, 2> direction;
+  std::array<float, 3> position{}, velocityvec3{};
+  std::array<float, 2> direction{};
   int teamindex;
   float hp = -255;
   bool Respawn = false;
