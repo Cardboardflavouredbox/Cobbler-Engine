@@ -607,8 +607,12 @@ void OpenGLCreateObjects() {
         for (int a = 0; a < 2; a++) {
           vertices.push_back(face.uv[j][a]);
         }
-        vertices.push_back(
-            std::bit_cast<float>(model.points[face.point[j]].bone));
+        for (int a = 0; a < 4; a++) {
+          vertices.push_back(std::bit_cast<float>(
+              model.points[face.point[j]].boneweights[a].bone));
+          vertices.push_back(std::bit_cast<float>(
+              model.points[face.point[j]].boneweights[a].weight));
+        }
         for (int a = 0; a < 3; a++) {
           vertices.push_back(normal[a]);
         }
@@ -624,8 +628,12 @@ void OpenGLCreateObjects() {
           for (int a = 0; a < 2; a++) {
             vertices.push_back(face.uv[j][a]);
           }
-          vertices.push_back(
-              std::bit_cast<float>(model.points[face.point[j]].bone));
+          for (int a = 0; a < 4; a++) {
+            vertices.push_back(std::bit_cast<float>(
+                model.points[face.point[j]].boneweights[a].bone));
+            vertices.push_back(std::bit_cast<float>(
+                model.points[face.point[j]].boneweights[a].weight));
+          }
           for (int a = 0; a < 3; a++) {
             vertices.push_back(normal[a]);
           }
@@ -640,26 +648,59 @@ void OpenGLCreateObjects() {
     glBindVertexArray(globjectthing.VAOthing);
 
     glBindBuffer(GL_ARRAY_BUFFER, globjectthing.VBOthing);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * globjectthing.size * 9,
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * globjectthing.size * 16,
                  &vertices[0], GL_STATIC_DRAW);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), 0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 16 * sizeof(float), 0);
     glEnableVertexAttribArray(0);
 
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
                           (void*)(3 * sizeof(GLfloat)));
     glEnableVertexAttribArray(1);
 
-    glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT, 9 * sizeof(float),
+    // bone 1
+    glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT, 16 * sizeof(float),
                            (void*)(5 * sizeof(GLfloat)));
     glEnableVertexAttribArray(2);
 
-    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
+    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
                           (void*)(6 * sizeof(GLfloat)));
     glEnableVertexAttribArray(3);
 
+    // bone 2
+    glVertexAttribIPointer(4, 1, GL_UNSIGNED_INT, 16 * sizeof(float),
+                           (void*)(7 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(4);
+
+    glVertexAttribPointer(5, 1, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
+                          (void*)(8 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(5);
+
+    // bone 3
+    glVertexAttribIPointer(6, 1, GL_UNSIGNED_INT, 16 * sizeof(float),
+                           (void*)(9 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(6);
+
+    glVertexAttribPointer(7, 1, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
+                          (void*)(10 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(7);
+
+    // bone 4
+    glVertexAttribIPointer(8, 1, GL_UNSIGNED_INT, 16 * sizeof(float),
+                           (void*)(11 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(8);
+
+    glVertexAttribPointer(9, 1, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
+                          (void*)(12 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(9);
+
+    glVertexAttribPointer(10, 3, GL_FLOAT, GL_FALSE, 16 * sizeof(float),
+                          (void*)(13 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(10);
+
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
+    SDL_Log("%d", glad_glGetError());
 
     RendererGlobal->GLstuff->GLModels[name] = globjectthing;
   }
@@ -1027,11 +1068,14 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
       char newlinecheck;
       fscanf(file, "%f %f %f%c", &vertex.pos.x, &vertex.pos.y, &vertex.pos.z,
              &newlinecheck);
+      int cnt = 0;
       while (newlinecheck != '\n') {
         char name[64];
-        float temp;
-        fscanf(file, "%s %f%c", name, &temp, &newlinecheck);
-        vertex.bone = getboneindex(name);
+        GlobalClass::Model::Vertex::boneweight weight;
+        fscanf(file, "%s %f%c", name, &weight.weight, &newlinecheck);
+        weight.bone = getboneindex(name);
+        vertex.boneweights[cnt] = weight;
+        cnt++;
       }
       model.points.push_back(vertex);
     } else if (strcmp(lineHeader, "F") == 0) {  // Faces.

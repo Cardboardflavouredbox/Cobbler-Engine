@@ -286,6 +286,15 @@ glm::mat4 transtomatrix(const glm::vec3& pos, const glm::vec3& scale,
   return translationMatrix * rotationMatrix * scaleMatrix;
 }
 
+BoneResult boneresultlerp(BoneResult a, BoneResult b, float t) {
+  BoneResult result;
+  result.head = a.head * (1 - t) + b.head * t;
+  result.tail = a.tail * (1 - t) + b.tail * t;
+  result.rot = a.rot * (1 - t) + b.rot * t;
+  result.scale = a.scale * (1 - t) + b.scale * t;
+  return result;
+}
+
 // renders modelgroup.
 void renderModelGroup(Modeltransform* modeltrans,
                       const std::vector<std::string>& modelgroupname, bool isUI,
@@ -463,8 +472,6 @@ void renderModelGroup(Modeltransform* modeltrans,
 
             for (const auto& modelname : modelgroup->Models) {
               if (Global->Modelmap[modelname].points.empty()) continue;
-              uint32_t bonecode =
-                  Global->Modelmap[modelname].points.front().bone;
 
               glm::mat4 transformmat = transtomatrix(
                   modeltrans->position, modeltrans->size, modeltrans->rot);
@@ -510,42 +517,51 @@ void renderModelGroup(Modeltransform* modeltrans,
                   glm::vec3 tri[4];
 
                   for (int k = facesize - 1; k >= 0; k--) {
-                    glm::vec3 pos = model->points[model->faces[j].point[k]].pos;
+                    glm::vec3 posresult = glm::vec3(0);
+                    for (int a = 0; a < 4; a++) {
+                      glm::vec3 pos =
+                          model->points[model->faces[j].point[k]].pos;
 
-                    uint32_t bonecode =
-                        model->points[model->faces[j].point[k]].bone;
+                      uint32_t bonecode =
+                          model->points[model->faces[j].point[k]]
+                              .boneweights[a]
+                              .bone;
 
-                    bonecode = model->points[model->faces[j].point[k]].bone;
+                      BoneResult* boneresult =
+                          &modeltrans->BoneResultmapVector[bonecode];
 
-                    BoneResult* boneresult =
-                        &modeltrans->BoneResultmapVector[bonecode];
+                      ModelGroupClass::Bone* bone =
+                          &modelgroup->Bonemap[bonecode];
 
-                    ModelGroupClass::Bone* bone =
-                        &modelgroup->Bonemap[bonecode];
+                      pos -= bone->head;
 
-                    pos -= bone->head;
+                      pos *= bone->restpose.scale;
+                      pos = bone->restpose.rot * pos;
+                      pos += bone->restpose.pos;
 
-                    pos *= bone->restpose.scale;
-                    pos = bone->restpose.rot * pos;
-                    pos += bone->restpose.pos;
+                      pos = boneresult->rot * pos;
+                      pos *= boneresult->scale;
 
-                    pos = boneresult->rot * pos;
-                    pos *= boneresult->scale;
+                      pos += boneresult->head;
 
-                    pos += boneresult->head;
+                      pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
+                                           glm::vec3(0, 0, 1)) *
+                            pos;
 
-                    pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                                         glm::vec3(0, 0, 1)) *
-                          pos;
+                      pos *= modeltrans->size;
+                      pos = modeltrans->rot * pos;
 
-                    pos *= modeltrans->size;
-                    pos = modeltrans->rot * pos;
+                      // if (isUI) {
+                      //   pos.y *= -1;
+                      // }
+                      pos += modeltrans->position;
 
-                    // if (isUI) {
-                    //   pos.y *= -1;
-                    // }
-                    pos += modeltrans->position;
-                    tri[k] = pos;
+                      posresult += pos * model->points[model->faces[j].point[k]]
+                                             .boneweights[a]
+                                             .weight;
+                    }
+
+                    tri[k] = posresult;
                   }
 
                   glm::vec3 normal = glm::normalize(

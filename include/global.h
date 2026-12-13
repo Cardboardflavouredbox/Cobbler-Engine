@@ -41,7 +41,11 @@ struct GlobalClass {
     std::string texture;
     struct Vertex {
       glm::vec3 pos;
-      uint32_t bone;
+      struct boneweight {
+        uint32_t bone;
+        float weight = 0.f;
+      };
+      std::array<boneweight, 4> boneweights;
     };
     std::vector<Vertex> points;
     struct Face {
