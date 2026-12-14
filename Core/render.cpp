@@ -498,85 +498,85 @@ void renderModelGroup(Modeltransform* modeltrans,
             break;
           }
           case OpenGL1: {  // opengl 1
-            for (int a = 0; a < modelgroup->Models.size(); a++) {
-              if (true) {
-                GlobalClass::Model* model =
-                    &Global->Modelmap[modelgroup->Models[a]];
+            for (auto& modelname : modelgroup->Models) {
+              GlobalClass::Model* model = &Global->Modelmap[modelname];
 
-                for (int j = 0; j < model->faces.size(); j++) {
-                  glEnable(GL_TEXTURE_2D);
-                  glBindTexture(
-                      GL_TEXTURE_2D,
-                      RendererGlobal->GLstuff->textures[model->texture]);
-                  int facesize = model->faces[j].point.size();
-                  if (facesize == 4) {
-                    glBegin(GL_QUADS);
-                  } else {
-                    glBegin(GL_TRIANGLES);
-                  }
-                  glm::vec3 tri[4];
-
-                  for (int k = facesize - 1; k >= 0; k--) {
-                    glm::vec3 posresult = glm::vec3(0);
-                    for (int a = 0; a < 4; a++) {
-                      glm::vec3 pos =
-                          model->points[model->faces[j].point[k]].pos;
-
-                      uint32_t bonecode =
-                          model->points[model->faces[j].point[k]]
-                              .boneweights[a]
-                              .bone;
-
-                      BoneResult* boneresult =
-                          &modeltrans->BoneResultmapVector[bonecode];
-
-                      ModelGroupClass::Bone* bone =
-                          &modelgroup->Bonemap[bonecode];
-
-                      pos -= bone->head;
-
-                      pos *= bone->restpose.scale;
-                      pos = bone->restpose.rot * pos;
-                      pos += bone->restpose.pos;
-
-                      pos = boneresult->rot * pos;
-                      pos *= boneresult->scale;
-
-                      pos += boneresult->head;
-
-                      pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                                           glm::vec3(0, 0, 1)) *
-                            pos;
-
-                      pos *= modeltrans->size;
-                      pos = modeltrans->rot * pos;
-
-                      // if (isUI) {
-                      //   pos.y *= -1;
-                      // }
-                      pos += modeltrans->position;
-
-                      posresult += pos * model->points[model->faces[j].point[k]]
-                                             .boneweights[a]
-                                             .weight;
-                    }
-
-                    tri[k] = posresult;
-                  }
-
-                  glm::vec3 normal = glm::normalize(
-                      glm::cross(tri[1] - tri[0], tri[2] - tri[0]));
-
-                  float angle = (glm::dot(normal, lookdir) + 1.f) / 3.f + 0.25f;
-                  glColor3f(angle, angle, angle);
-
-                  for (int k = facesize - 1; k >= 0; k--) {
-                    glTexCoord2f(model->faces[j].uv[k].x,
-                                 1 - model->faces[j].uv[k].y);
-                    glVertex3f(tri[k].x, tri[k].y, tri[k].z);
-                  }
-                  glEnd();
+              for (int j = 0; j < model->faces.size(); j++) {
+                glEnable(GL_TEXTURE_2D);
+                glBindTexture(
+                    GL_TEXTURE_2D,
+                    RendererGlobal->GLstuff->textures[model->texture]);
+                int facesize = model->faces[j].point.size();
+                if (facesize == 4) {
+                  glBegin(GL_QUADS);
+                } else {
+                  glBegin(GL_TRIANGLES);
                 }
+                glm::vec3 tri[4];
+
+                for (int k = facesize - 1; k >= 0; k--) {
+                  glm::vec3 posresult = glm::vec3(0);
+                  for (int i = 0; i < 4; i++) {
+                    glm::vec3 pos = model->points[model->faces[j].point[k]].pos;
+
+                    uint32_t bonecode = model->points[model->faces[j].point[k]]
+                                            .boneweights[i]
+                                            .bone;
+
+                    float weight = model->points[model->faces[j].point[k]]
+                                       .boneweights[i]
+                                       .weight;
+
+                    if (weight == 0.0f || bonecode == uint32_t(-1)) continue;
+
+                    BoneResult* boneresult =
+                        &modeltrans->BoneResultmapVector[bonecode];
+
+                    ModelGroupClass::Bone* bone =
+                        &modelgroup->Bonemap[bonecode];
+
+                    pos -= bone->head;
+
+                    pos *= bone->restpose.scale;
+                    pos = bone->restpose.rot * pos;
+                    pos += bone->restpose.pos;
+
+                    pos = boneresult->rot * pos;
+                    pos *= boneresult->scale;
+
+                    pos += boneresult->head;
+
+                    pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
+                                         glm::vec3(0, 0, 1)) *
+                          pos;
+
+                    pos *= modeltrans->size;
+                    pos = modeltrans->rot * pos;
+
+                    // if (isUI) {
+                    //   pos.y *= -1;
+                    // }
+                    pos += modeltrans->position;
+
+                    posresult += pos * weight;
+                  }
+
+                  tri[k] = posresult;
+                }
+
+                glm::vec3 normal = glm::normalize(
+                    glm::cross(tri[1] - tri[0], tri[2] - tri[0]));
+
+                float angle = (glm::dot(normal, lookdir) + 1.f) / 3.f + 0.25f;
+                glColor3f(angle, angle, angle);
+
+                for (int k = facesize - 1; k >= 0; k--) {
+                  glTexCoord2f(model->faces[j].uv[k].x,
+                               1 - model->faces[j].uv[k].y);
+
+                  glVertex3f(tri[k].x, tri[k].y, tri[k].z);
+                }
+                glEnd();
               }
             }
             break;
