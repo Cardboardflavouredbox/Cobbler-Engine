@@ -1102,75 +1102,28 @@ std::u32string GetCmdCurrentInput() {
   return std::u32string(cmdcurrentinput.begin(), cmdcurrentinput.end());
 }
 
-// overall initialization function.
-bool init() {
-  // initialize SDL
-  if (!SDL_SetAppMetadata(Global->LoadedStuff->GameName.c_str(), "0.1",
-                          "com.example.myapp"))
-    return false;
-  SDL_Log("SDL initialized");
-
-  // if (curlloginstring != "") {
-  //   // try to log in.
-  //   if (!CobblerCurlLogin()) {
-  //     SDL_Log("Login failed");
-  //     Global->LoggedIn = false;
-  //   } else {
-  //     SDL_Log("Login successful");
-  //     Global->LoggedIn = true;
-  //   }
-  // }
-
-  if (!IsRunning) return false;
-
-  // Set the Renderer.
-  if (!setRenderer()) return false;
-
-  // capture the mouse!! Get it!!! NOW!!!
-  SDL_SetWindowRelativeMouseMode(RendererGlobal->window, true);
-
-  RendererGlobal->windowscale =
-      SDL_GetWindowDisplayScale(RendererGlobal->window);
-
-  // set perspective matrix.
-  double fovy =
-      2.0 * std::atan(std::tan(glm::radians((double)Settings->fov) * 0.5) /
-                      (Settings->resolutionx / (double)Settings->resolutiony));
-  Global->perspectivematrix = glm::perspective(
-      fovy, Settings->resolutionx / (double)Settings->resolutiony, 0.1, 256.0);
-
-  Camera = new CameraClass();
-
-  Camera->lua.open_libraries(sol::lib::base);
-
-  Camera->lua.script_file(Global->GameFolder.string() + "/scripts/Camera.lua");
-
-  Camera->luaupdate = Camera->lua["Update"];
-
-  LuaVec3Set(&Camera->lua);
-
-  Camera->lua.collect_garbage();
-
+bool ReadMapData(const std::string& MapName) {
   // read map data.
   Mapdata tempmapdata;
   FILE* file = NULL;
   for (const auto& entry : std::filesystem::directory_iterator(
-           Global->GameFolder.string() + "/map/" +
-           Global->LoadedStuff->startlevel + "/")) {
+           Global->GameFolder.string() + "/map/" + MapName + "/")) {
     // check if file is a .map file.
     if (entry.is_regular_file() && entry.path().extension() == ".map") {
       file = fopen(entry.path().string().c_str(), "r");
     } else if (entry.is_regular_file() &&
                entry.path().extension() == ".png") {  // Load Textures.
-      if (!loadPNG(entry.path())) SDL_Log("Texture load fail!");
+      if (!loadPNG(entry.path())) {
+        SDL_Log("Texture load fail!");
+        return false;
+      }
     }
   }
-
   if (file == NULL) {
     SDL_Log("Impossible to open the file!");
     return false;
   }
-  // time to read the contents of the file.
+  // reads .map file.
   while (true) {
     char lineHeader;
     // read the first word of the line
@@ -1275,8 +1228,8 @@ bool init() {
     }
   }
   fclose(file);
-
   file = NULL;
+
   for (const auto& entry : std::filesystem::directory_iterator(
            Global->GameFolder.string() + "/map/" +
            Global->LoadedStuff->startlevel + "/")) {
@@ -1292,8 +1245,7 @@ bool init() {
   }
 
   GlobalMapBSP = new MapBSP();
-
-  // time to read the contents of the file.
+  // read map bsp;
   while (true) {
     char lineHeader;
     // read the first word of the line
@@ -1347,39 +1299,39 @@ bool init() {
 
   GlobalMapStuff->SpawnPoints = tempmapdata.SpawnPoints;
 
-  // preprocess the faces in the map.
-  // turns all quads into triangles.
-  // for (int i = 0; i < GlobalMapStuff->mapfaces.size(); i++) {
-  //   if (GlobalMapStuff->mapfaces[i].points.size() == 4) {
-  //     Mapface temp;
-  //     temp.doublesided = GlobalMapStuff->mapfaces[i].doublesided;
-  //     temp.xloop = GlobalMapStuff->mapfaces[i].xloop;
-  //     temp.yloop = GlobalMapStuff->mapfaces[i].yloop;
-  //     temp.texture = GlobalMapStuff->mapfaces[i].texture;
-  //     int temppoints[3] = {GlobalMapStuff->mapfaces[i].points[0],
-  //                          GlobalMapStuff->mapfaces[i].points[1],
-  //                          GlobalMapStuff->mapfaces[i].points[2]};
-  //     glm::vec2 tempUV[3] = {GlobalMapStuff->mapfaces[i].UVs[0],
-  //                            GlobalMapStuff->mapfaces[i].UVs[1],
-  //                            GlobalMapStuff->mapfaces[i].UVs[2]};
-  //     temp.points.assign(temppoints, temppoints + 3);
-  //     temp.UVs.assign(tempUV, tempUV + 3);
-  //     GlobalMapStuff->mapfaces.push_back(temp);
-  //     temp.points[0] = GlobalMapStuff->mapfaces[i].points[2];
-  //     temp.points[1] = GlobalMapStuff->mapfaces[i].points[3];
-  //     temp.points[2] = GlobalMapStuff->mapfaces[i].points[0];
-  //     temp.UVs[0] = GlobalMapStuff->mapfaces[i].UVs[2];
-  //     temp.UVs[1] = GlobalMapStuff->mapfaces[i].UVs[3];
-  //     temp.UVs[2] = GlobalMapStuff->mapfaces[i].UVs[0];
-  //     GlobalMapStuff->mapfaces.push_back(temp);
-  //     GlobalMapStuff->mapfaces.erase(GlobalMapStuff->mapfaces.begin() + i);
-  //     i--;
-  //   }
-  // }
-
   if (Settings->graphicsmode == OpenGL1 || Settings->graphicsmode == OpenGL3 ||
       Settings->graphicsmode == OpenGL4)
     LoadMapGL(Settings->graphicsmode == OpenGL1, Global->IsDebug);
+
+  // Spawns all the npcs in the map.
+  for (auto& entitydata : tempmapdata.Entities) {
+    EntitySpawnInfo tempinfo;
+
+    tempinfo.name = entitydata.name;
+    for (int i = 0; i < 3; i++) tempinfo.position[i] = entitydata.pos[i];
+    tempinfo.teamindex = entitydata.teamindex;
+
+    EntitySpawn(tempinfo, false);
+  }
+
+  // set the props.
+  Global->Models = tempmapdata.props;
+}
+
+bool SetGame() {
+  Camera = new CameraClass();
+
+  Camera->lua.open_libraries(sol::lib::base);
+
+  Camera->lua.script_file(Global->GameFolder.string() + "/scripts/Camera.lua");
+
+  Camera->luaupdate = Camera->lua["Update"];
+
+  LuaVec3Set(&Camera->lua);
+
+  Camera->lua.collect_garbage();
+
+  ReadMapData(Global->LoadedStuff->GameName);
 
   LocalPlayer = new Entity();
   LocalPlayer->setup(0, Global->playerclass);
@@ -1390,6 +1342,11 @@ bool init() {
   LocalPlayer->EntityIndex = 0;
 
   LocalPlayer->respawn = true;
+
+  // push LocalPlayer Entity to Entities vector. LocalPlayer Entity will
+  // probably always be in index zero, but that doesn't matter since there's a
+  // seperate LocalPlayer pointer.
+  Entities[0] = LocalPlayer;
 
   if (Global->IsOnline) {
     LocalPlayerNetData = new LocalEntityNetData();
@@ -1404,30 +1361,41 @@ bool init() {
   GlobalNetworkStuff->RecvEntity->teamindex = 0;
   GlobalNetworkStuff->RecvEntity->EntityIndex = 0;
 
-  // push LocalPlayer Entity to Entities vector. LocalPlayer Entity will
-  // probably always be in index zero, but that doesn't matter since there's a
-  // seperate LocalPlayer pointer.
-  Entities[0] = LocalPlayer;
-
-  // Spawns all the npcs in the map.
-  for (auto& entitydata : tempmapdata.Entities) {
-    EntitySpawnInfo tempinfo;
-
-    tempinfo.name = entitydata.name;
-    for (int i = 0; i < 3; i++) tempinfo.position[i] = entitydata.pos[i];
-    tempinfo.teamindex = entitydata.teamindex;
-
-    EntitySpawn(tempinfo, false);
-  }
-
   Lights[0] = new StaticLight(0);
   Lights[0]->color[0] = 1;
   Lights[0]->color[1] = 1;
   Lights[0]->color[2] = 1;
   Lights[0]->position = glm::vec3(1, 1, 16);
+}
 
-  // set the props.
-  Global->Models = tempmapdata.props;
+// overall initialization function.
+bool init() {
+  // initialize SDL
+  if (!SDL_SetAppMetadata(Global->LoadedStuff->GameName.c_str(), "0.1",
+                          "com.example.myapp"))
+    return false;
+  SDL_Log("SDL initialized");
+
+  if (!IsRunning) return false;
+
+  // Set the Renderer.
+  if (!setRenderer()) return false;
+
+  // capture the mouse!! Get it!!! NOW!!!
+  SDL_SetWindowRelativeMouseMode(RendererGlobal->window, true);
+
+  RendererGlobal->windowscale =
+      SDL_GetWindowDisplayScale(RendererGlobal->window);
+
+  // set perspective matrix.
+  double fovy =
+      2.0 * std::atan(std::tan(glm::radians((double)Settings->fov) * 0.5) /
+                      (Settings->resolutionx / (double)Settings->resolutiony));
+  Global->perspectivematrix = glm::perspective(
+      fovy, Settings->resolutionx / (double)Settings->resolutiony, 0.1, 256.0);
+
+  // SetGame if IsMainGame
+  if (IsMainGame) SetGame();
 
   // read animations.
   for (const auto& entry : std::filesystem::directory_iterator(

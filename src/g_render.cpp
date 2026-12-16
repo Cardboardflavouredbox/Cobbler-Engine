@@ -380,10 +380,10 @@ void openglrender() {
 
     glm::mat4 modelMatrix = Global->perspectivematrix;
 
-    glm::mat4 view =
-        glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
+    glm::mat4 view;
 
     if (IsMainGame) {  // don't draw objects when in main menu
+      view = glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
       modelMatrix = modelMatrix * view;
 
       RendererStuff::OpenGLRenderer::GLObject* globjectthing =
@@ -503,7 +503,7 @@ void openglrender() {
 }
 
 void render() {
-  SetRendererfrustum();
+  if (IsMainGame) SetRendererfrustum();
   switch (Settings->graphicsmode) {
     case OpenGL1:
     case OpenGL3:
