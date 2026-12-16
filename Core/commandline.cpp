@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "extern.h"
+#include "mainmenu.h"
 #include "netconnect.h"
 #include "network.h"
 #include "networkextern.h"
@@ -14,6 +15,8 @@
 
 // enums for arguements.
 enum cmdenums {
+  // Main Menu stuff
+  LoadStage,  // Loads Stage
   // Settings
   SetRendererAsVulkan,  // Sets Renderer to Vulkan.
   SetRendererAsOpenGL,  // Sets Renderer to OpenGL.
@@ -50,6 +53,11 @@ bool is_float(const std::string& s) {
 }
 
 const std::unordered_map<std::string, cmdenums> stringtoenums = {
+    {"LoadStage", LoadStage},
+    {"Loadstage", LoadStage},
+    {"loadmap", LoadStage},
+    {"Loadmap", LoadStage},
+    {"LoadMap", LoadStage},
     {"OpenGL", SetRendererAsOpenGL},
     {"openGL", SetRendererAsOpenGL},
     {"GL", SetRendererAsOpenGL},
@@ -99,6 +107,24 @@ void cmdprocess(std::string input) {
     if (stringtoenums.contains(arg)) {
       cmdenums cmd = stringtoenums.at(arg);
       switch (cmd) {
+        case LoadStage: {
+          // move to next arguement
+          std::string arg2;
+          // checks if next arguement exists and is a number.
+          if (!(cmdstream >> arg2)) {
+            cmdlines << "Wrong Arguements!(LoadStage)\n";
+            return;
+          }
+
+          if (!ReadMapData(arg2) || !SetGame()) {
+            cmdlines << "Wrong Arguements!(LoadStage)\n";
+            IsRunning = false;
+          }
+
+          SDL_SetWindowRelativeMouseMode(RendererGlobal->window,
+                                         !Global->pause && IsMainGame);
+          break;
+        }
         case CMDQuit: {
           IsRunning = false;
           break;

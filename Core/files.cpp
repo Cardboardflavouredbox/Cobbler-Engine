@@ -27,6 +27,7 @@
 #include "inputs.h"
 #include "lights.h"
 #include "luathing.h"
+#include "mainmenu.h"
 #include "mapdata.h"
 #include "model.h"
 #include "netconnect.h"
@@ -1093,6 +1094,8 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
 // UI LUA get functions
 bool GetPause() { return Global->pause; }
 
+bool GetIsMainGame() { return IsMainGame; }
+
 std::u32string GetCmdLines() {
   std::string s = cmdlines.str();
   return std::u32string(s.begin(), s.end());
@@ -1106,8 +1109,14 @@ bool ReadMapData(const std::string& MapName) {
   // read map data.
   Mapdata tempmapdata;
   FILE* file = NULL;
-  for (const auto& entry : std::filesystem::directory_iterator(
-           Global->GameFolder.string() + "/map/" + MapName + "/")) {
+
+  std::filesystem::path path = Global->GameFolder.string() + "/map/" + MapName;
+
+  if (!std::filesystem::is_directory(path)) return false;
+
+  path += "/";
+
+  for (const auto& entry : std::filesystem::directory_iterator(path)) {
     // check if file is a .map file.
     if (entry.is_regular_file() && entry.path().extension() == ".map") {
       file = fopen(entry.path().string().c_str(), "r");
@@ -1230,9 +1239,7 @@ bool ReadMapData(const std::string& MapName) {
   fclose(file);
   file = NULL;
 
-  for (const auto& entry : std::filesystem::directory_iterator(
-           Global->GameFolder.string() + "/map/" +
-           Global->LoadedStuff->startlevel + "/")) {
+  for (const auto& entry : std::filesystem::directory_iterator(path)) {
     // check if file is a .map file.
     if (entry.is_regular_file() && entry.path().extension() == ".bsp") {
       file = fopen(entry.path().string().c_str(), "r");
@@ -1316,6 +1323,7 @@ bool ReadMapData(const std::string& MapName) {
 
   // set the props.
   Global->Models = tempmapdata.props;
+  return true;
 }
 
 bool SetGame() {
@@ -1331,41 +1339,41 @@ bool SetGame() {
 
   Camera->lua.collect_garbage();
 
-  ReadMapData(Global->LoadedStuff->GameName);
-
+  uint32_t localindex = EntityMapEmptyIndex();
   LocalPlayer = new Entity();
-  LocalPlayer->setup(0, Global->playerclass);
+  LocalPlayer->setup(localindex, Global->playerclass);
 
   LocalPlayer->position = GetRespawnPoint(0);
   LocalPlayer->Modelthing->visible = true;
   LocalPlayer->teamindex = 0;
-  LocalPlayer->EntityIndex = 0;
+  LocalPlayer->EntityIndex = localindex;
 
   LocalPlayer->respawn = true;
 
-  // push LocalPlayer Entity to Entities vector. LocalPlayer Entity will
-  // probably always be in index zero, but that doesn't matter since there's a
-  // seperate LocalPlayer pointer.
-  Entities[0] = LocalPlayer;
+  // push LocalPlayer Entity to Entities vector.
+  Entities[localindex] = LocalPlayer;
 
   if (Global->IsOnline) {
     LocalPlayerNetData = new LocalEntityNetData();
   }
 
   GlobalNetworkStuff->RecvEntity = new Entity();
-  GlobalNetworkStuff->RecvEntity->setup(0, Global->playerclass);
+  GlobalNetworkStuff->RecvEntity->setup(localindex, Global->playerclass);
 
   GlobalNetworkStuff->RecvEntity->respawn = true;
   GlobalNetworkStuff->RecvEntity->position = GetRespawnPoint(0);
   GlobalNetworkStuff->RecvEntity->Modelthing->visible = false;
   GlobalNetworkStuff->RecvEntity->teamindex = 0;
-  GlobalNetworkStuff->RecvEntity->EntityIndex = 0;
+  GlobalNetworkStuff->RecvEntity->EntityIndex = localindex;
 
   Lights[0] = new StaticLight(0);
   Lights[0]->color[0] = 1;
   Lights[0]->color[1] = 1;
   Lights[0]->color[2] = 1;
   Lights[0]->position = glm::vec3(1, 1, 16);
+
+  IsMainGame = true;
+  return true;
 }
 
 // overall initialization function.
@@ -1382,7 +1390,7 @@ bool init() {
   if (!setRenderer()) return false;
 
   // capture the mouse!! Get it!!! NOW!!!
-  SDL_SetWindowRelativeMouseMode(RendererGlobal->window, true);
+  SDL_SetWindowRelativeMouseMode(RendererGlobal->window, IsMainGame);
 
   RendererGlobal->windowscale =
       SDL_GetWindowDisplayScale(RendererGlobal->window);
@@ -1393,9 +1401,6 @@ bool init() {
                       (Settings->resolutionx / (double)Settings->resolutiony));
   Global->perspectivematrix = glm::perspective(
       fovy, Settings->resolutionx / (double)Settings->resolutiony, 0.1, 256.0);
-
-  // SetGame if IsMainGame
-  if (IsMainGame) SetGame();
 
   // read animations.
   for (const auto& entry : std::filesystem::directory_iterator(
@@ -1468,6 +1473,7 @@ bool init() {
   UIGlobalStuff->lua["LocalPlayer"] = LocalPlayer;
 
   UIGlobalStuff->lua["GetPause"] = GetPause;
+  UIGlobalStuff->lua["GetIsMainGame"] = GetIsMainGame;
   UIGlobalStuff->lua["GetCmdLines"] = GetCmdLines;
   UIGlobalStuff->lua["GetCmdCurrentInput"] = GetCmdCurrentInput;
 

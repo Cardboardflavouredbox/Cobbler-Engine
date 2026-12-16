@@ -122,7 +122,8 @@ uint32_t EntitySpawn(EntitySpawnInfo Entityinfo, bool OnlineSend) {
   }
 
   if (Global->IsOnline && OnlineSend && !IsServer) {
-    if (!Entityinfo.SourcePlayer && Entityinfo.SourceEntityIndex == 0) {
+    if (!Entityinfo.SourcePlayer &&
+        Entityinfo.SourceEntityIndex == LocalPlayer->EntityIndex) {
       Entityinfo.SourcePlayer = true;
       Entityinfo.SourceEntityIndex = UserID;
     }
@@ -224,7 +225,8 @@ void DamageIndicatorPush(EntityDamageInfo damageinfo) {
         Entities[damageinfo.SourceEntityIndex]->cameraoffset;
   }
 
-  if (damageinfo.TargetEntityIndex == 0 && !damageinfo.TargetIsPlayer) {
+  if (damageinfo.TargetEntityIndex == LocalPlayer->EntityIndex &&
+      !damageinfo.TargetIsPlayer) {
     LocalDamageLocations.push_back(damageloc);
   } else if (damageinfo.TargetIsPlayer) {
     std::vector<uint8_t> buffer{};
@@ -267,12 +269,13 @@ void DamageEntity(EntityDamageInfo damageinfo, bool FromLocalPlayer) {
                         damageinfo.pushdir[2]) *
               damageinfo.push;
         }
-        if (damageinfo.TargetEntityIndex == 0) {
+        if (damageinfo.TargetEntityIndex == LocalPlayer->EntityIndex) {
           DamageIndicatorPush(damageinfo);
         }
       }
     } else {
-      if (!damageinfo.FromPlayer && damageinfo.SourceEntityIndex == 0) {
+      if (!damageinfo.FromPlayer &&
+          damageinfo.SourceEntityIndex == LocalPlayer->EntityIndex) {
         damageinfo.FromPlayer = true;
         damageinfo.SourceEntityIndex = UserID;
       }
@@ -316,7 +319,8 @@ glm::vec3 GetRespawnPoint(int teamindex) {
 
 void ParticleSpawn(ParticleSpawnInfo Particleinfo, bool OnlineSend) {
   if (Global->IsOnline && OnlineSend) {  // online code stuff
-    if (!Particleinfo.SourcePlayer && Particleinfo.SourceEntityIndex == 0) {
+    if (!Particleinfo.SourcePlayer &&
+        Particleinfo.SourceEntityIndex == LocalPlayer->EntityIndex) {
       Particleinfo.SourcePlayer = true;
       Particleinfo.SourceEntityIndex = UserID;
     }

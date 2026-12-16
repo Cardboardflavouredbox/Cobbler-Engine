@@ -685,7 +685,8 @@ void fixedupdate() {
 
   if (LocalInputs->Keys[SDL_SCANCODE_ESCAPE] == 2) {
     Global->pause = !Global->pause;
-    SDL_SetWindowRelativeMouseMode(RendererGlobal->window, !Global->pause);
+    SDL_SetWindowRelativeMouseMode(RendererGlobal->window,
+                                   !Global->pause && IsMainGame);
   }
 
   if (!Global->pause || Global->IsOnline) {
