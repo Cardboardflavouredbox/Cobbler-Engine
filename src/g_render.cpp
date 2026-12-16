@@ -310,61 +310,6 @@ void renderbackground() {
   }
 }
 
-void softwarerender() {
-  SDL_Log("Software renderer is not supported anymore.");
-  IsRunning = false;
-  // SDL_LockSurface(RendererGlobal->SRstuff->render_target);
-
-  // RendererGlobal->SRstuff->pixels =
-  //     static_cast<unsigned
-  //     char*>(RendererGlobal->SRstuff->render_target->pixels);
-  // RendererGlobal->SRstuff->pitch =
-  // RendererGlobal->SRstuff->render_target->pitch;
-
-  // for (int i = 0; i < Settings->resolutionx; i++) {
-  //   for (int j = 0; j < Settings->resolutiony; j++) {
-  //     RendererGlobal->SRstuff->pixelsdepth[i + j *
-  //     RendererGlobal->SRstuff->pitch] = 65535;
-  //   }
-  // }
-  // render2DUI();
-  // render3DUI();
-  // rendergame();
-  // renderProps();
-  // renderEntity();
-
-  // renderbackground();
-
-  // SDL_UnlockSurface(RendererGlobal->SRstuff->render_target);
-
-  // // Screen size and position stuff
-  // int w = Global->windowx, h = Global->windowy, rtw =
-  // Settings->resolutionx,
-  //     rth = Settings->resolutiony;
-  // int size = w / rtw;
-  // if (size > h / rth) size = h / rth;
-
-  // rtw *= size;
-  // rth *= size;
-
-  // w /= 2;
-  // h /= 2;
-  // w -= rtw / 2;
-  // h -= rth / 2;
-
-  // SDL_FRect temprect;
-  // temprect.w = rtw;
-  // temprect.h = rth;
-  // temprect.x = w;
-  // temprect.y = h;
-  // SDL_Texture* temptexture = SDL_CreateTextureFromSurface(
-  //     RendererGlobal->SRstuff->renderer,
-  //     RendererGlobal->SRstuff->render_target);
-  // SDL_SetTextureScaleMode(temptexture, SDL_SCALEMODE_PIXELART);
-  // SDL_RenderTexture(RendererGlobal->SRstuff->renderer, temptexture, NULL,
-  // &temprect); SDL_RenderPresent(RendererGlobal->SRstuff->renderer);
-}
-
 void openglrender() {
   // OpenGL rendering goes here
   if (Settings->graphicsmode == OpenGL1) {
@@ -372,28 +317,30 @@ void openglrender() {
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glColor4f(1, 1, 1, 1);
+
     glm::mat4 modelMatrix = Global->perspectivematrix;
+    glm::mat4 view;
+    if (IsMainGame) {  // don't render entities and such if you're on the menu
+      view = glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
 
-    glm::mat4 view =
-        glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
+      modelMatrix = modelMatrix * view;
 
-    modelMatrix = modelMatrix * view;
+      glMatrixMode(GL_PROJECTION);
+      glLoadMatrixf(glm::value_ptr(modelMatrix));
 
-    glMatrixMode(GL_PROJECTION);
-    glLoadMatrixf(glm::value_ptr(modelMatrix));
+      glCallList(RendererGlobal->GLstuff->MapGLlist);
 
-    glCallList(RendererGlobal->GLstuff->MapGLlist);
+      renderProps();
+      renderEntity();
+      renderRagdoll();
 
-    renderProps();
-    renderEntity();
-    renderRagdoll();
+      renderParticles();
 
-    renderParticles();
+      glLoadIdentity();
 
-    glLoadIdentity();
-
-    glClear(GL_DEPTH_BUFFER_BIT);
-    glMatrixMode(GL_PROJECTION);
+      glClear(GL_DEPTH_BUFFER_BIT);
+      glMatrixMode(GL_PROJECTION);
+    }
     modelMatrix = Global->perspectivematrix;
 
     view = glm::lookAt(glm::vec3(0), glm::vec3(0, 1, 0), glm::vec3(0, 0, 1));
@@ -436,95 +383,97 @@ void openglrender() {
     glm::mat4 view =
         glm::lookAt(Camera->pos, Camera->lookat, glm::vec3(0, 0, 1));
 
-    modelMatrix = modelMatrix * view;
+    if (IsMainGame) {  // don't draw objects when in main menu
+      modelMatrix = modelMatrix * view;
 
-    RendererStuff::OpenGLRenderer::GLObject* globjectthing =
-        &RendererGlobal->GLstuff->GLSkybox;
+      RendererStuff::OpenGLRenderer::GLObject* globjectthing =
+          &RendererGlobal->GLstuff->GLSkybox;
 
-    glUseProgram(globjectthing->shader);
+      glUseProgram(globjectthing->shader);
 
-    glBindVertexArray(globjectthing->VAOthing);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_CUBE_MAP,
-                  RendererGlobal->GLstuff->textures["Sky"]);
-
-    glUniform1i(glGetUniformLocation(globjectthing->shader, "uTexture"), 0);
-
-    glm::mat4 orientation =
-        glm::toMat4(glm::angleAxis(glm::radians(-90.f), glm::vec3(1, 0, 0)));
-
-    glUniformMatrix4fv(
-        glGetUniformLocation(globjectthing->shader, "uOrientmat"), 1, GL_FALSE,
-        glm::value_ptr(orientation));
-
-    glUniformMatrix4fv(
-        glGetUniformLocation(globjectthing->shader, "uProjectionMatrix"), 1,
-        GL_FALSE, glm::value_ptr(Global->perspectivematrix));
-
-    glUniformMatrix4fv(
-        glGetUniformLocation(globjectthing->shader, "uWorldToCameraMatrix"), 1,
-        GL_FALSE, glm::value_ptr(view));
-
-    glDepthMask(GL_FALSE);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, globjectthing->size);
-    glDepthMask(GL_TRUE);
-
-    renderProps();
-    renderEntity();
-    renderRagdoll();
-
-    renderParticles();
-
-    GLuint shadertemp = RendererGlobal->GLstuff->GlMapObjects.back().shader;
-    glUseProgram(shadertemp);
-    glUniformMatrix4fv(glGetUniformLocation(shadertemp, "model"), 1, GL_FALSE,
-                       glm::value_ptr(modelMatrix));
-    glUniform3f(glGetUniformLocation(shadertemp, "viewPos"), Camera->pos.x,
-                Camera->pos.y, Camera->pos.z);
-
-    glUniform1i(glGetUniformLocation(shadertemp, "lightcnt"), Lights.size());
-
-    glUniform1f(glGetUniformLocation(shadertemp, "ambientStrength"),
-                AmbientStrength);
-    glUniform3f(glGetUniformLocation(shadertemp, "ambientColor"),
-                AmbientColor[0], AmbientColor[1], AmbientColor[2]);
-
-    int cnt = 0;
-    for (auto& [index, light] : Lights) {
-      glUniform3f(
-          glGetUniformLocation(
-              shadertemp, ("lightPos[" + std::to_string(cnt) + "]").c_str()),
-          light->position.x, light->position.y, light->position.z);
-      glUniform3f(
-          glGetUniformLocation(
-              shadertemp, ("lightColor[" + std::to_string(cnt) + "]").c_str()),
-          light->color[0], light->color[1], light->color[2]);
-      glUniform1f(
-          glGetUniformLocation(
-              shadertemp,
-              ("specularStrength[" + std::to_string(cnt) + "]").c_str()),
-          light->specularStrength);
-      glUniform1f(
-          glGetUniformLocation(
-              shadertemp,
-              ("diffusionStrength[" + std::to_string(cnt) + "]").c_str()),
-          light->diffusionStrength);
-      cnt++;
-    }
-
-    for (auto& i : RendererGlobal->GLstuff->GlMapObjects) {
-      // SDL_Log("map object %u", i.shader);
-
-      glBindVertexArray(i.VAOthing);
+      glBindVertexArray(globjectthing->VAOthing);
       glActiveTexture(GL_TEXTURE0);
-      glBindTexture(GL_TEXTURE_2D, i.texture);
-      glActiveTexture(GL_TEXTURE1);
-      glBindTexture(GL_TEXTURE_2D, i.shadowmaptexture);
+      glBindTexture(GL_TEXTURE_CUBE_MAP,
+                    RendererGlobal->GLstuff->textures["Sky"]);
 
-      glUniform1i(glGetUniformLocation(i.shader, "InputTexture"), 0);
-      glUniform1i(glGetUniformLocation(i.shader, "InputTexture2"), 1);
+      glUniform1i(glGetUniformLocation(globjectthing->shader, "uTexture"), 0);
 
-      glDrawArrays(GL_TRIANGLES, 0, i.size);
+      glm::mat4 orientation =
+          glm::toMat4(glm::angleAxis(glm::radians(-90.f), glm::vec3(1, 0, 0)));
+
+      glUniformMatrix4fv(
+          glGetUniformLocation(globjectthing->shader, "uOrientmat"), 1,
+          GL_FALSE, glm::value_ptr(orientation));
+
+      glUniformMatrix4fv(
+          glGetUniformLocation(globjectthing->shader, "uProjectionMatrix"), 1,
+          GL_FALSE, glm::value_ptr(Global->perspectivematrix));
+
+      glUniformMatrix4fv(
+          glGetUniformLocation(globjectthing->shader, "uWorldToCameraMatrix"),
+          1, GL_FALSE, glm::value_ptr(view));
+
+      glDepthMask(GL_FALSE);
+      glDrawArrays(GL_TRIANGLE_STRIP, 0, globjectthing->size);
+      glDepthMask(GL_TRUE);
+
+      renderProps();
+      renderEntity();
+      renderRagdoll();
+
+      renderParticles();
+
+      GLuint shadertemp = RendererGlobal->GLstuff->GlMapObjects.back().shader;
+      glUseProgram(shadertemp);
+      glUniformMatrix4fv(glGetUniformLocation(shadertemp, "model"), 1, GL_FALSE,
+                         glm::value_ptr(modelMatrix));
+      glUniform3f(glGetUniformLocation(shadertemp, "viewPos"), Camera->pos.x,
+                  Camera->pos.y, Camera->pos.z);
+
+      glUniform1i(glGetUniformLocation(shadertemp, "lightcnt"), Lights.size());
+
+      glUniform1f(glGetUniformLocation(shadertemp, "ambientStrength"),
+                  AmbientStrength);
+      glUniform3f(glGetUniformLocation(shadertemp, "ambientColor"),
+                  AmbientColor[0], AmbientColor[1], AmbientColor[2]);
+
+      int cnt = 0;
+      for (auto& [index, light] : Lights) {
+        glUniform3f(
+            glGetUniformLocation(
+                shadertemp, ("lightPos[" + std::to_string(cnt) + "]").c_str()),
+            light->position.x, light->position.y, light->position.z);
+        glUniform3f(glGetUniformLocation(
+                        shadertemp,
+                        ("lightColor[" + std::to_string(cnt) + "]").c_str()),
+                    light->color[0], light->color[1], light->color[2]);
+        glUniform1f(
+            glGetUniformLocation(
+                shadertemp,
+                ("specularStrength[" + std::to_string(cnt) + "]").c_str()),
+            light->specularStrength);
+        glUniform1f(
+            glGetUniformLocation(
+                shadertemp,
+                ("diffusionStrength[" + std::to_string(cnt) + "]").c_str()),
+            light->diffusionStrength);
+        cnt++;
+      }
+
+      for (auto& i : RendererGlobal->GLstuff->GlMapObjects) {
+        // SDL_Log("map object %u", i.shader);
+
+        glBindVertexArray(i.VAOthing);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, i.texture);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, i.shadowmaptexture);
+
+        glUniform1i(glGetUniformLocation(i.shader, "InputTexture"), 0);
+        glUniform1i(glGetUniformLocation(i.shader, "InputTexture2"), 1);
+
+        glDrawArrays(GL_TRIANGLES, 0, i.size);
+      }
     }
     glClear(GL_DEPTH_BUFFER_BIT);
     render3DUI();
@@ -541,12 +490,13 @@ void openglrender() {
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    shadertemp = RendererGlobal->GLstuff->GLFrameBufferthing.shader;
+    GLuint shadertemp = RendererGlobal->GLstuff->GLFrameBufferthing.shader;
     glUseProgram(shadertemp);
     glBindVertexArray(RendererGlobal->GLstuff->GLFrameBufferthing.VAOthing);
     glBindTexture(GL_TEXTURE_2D,
                   RendererGlobal->GLstuff->GLFrameBufferthing.texture);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, globjectthing->size);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0,
+                 RendererGlobal->GLstuff->GLFrameBufferthing.size);
   }
 
   glFlush();
@@ -560,9 +510,6 @@ void render() {
     case OpenGL4:
       openglrender();
       break;
-    case Software:
-      softwarerender();
-      break;
   }
 }
 
@@ -572,9 +519,6 @@ void renderresult() {
     case OpenGL3:
     case OpenGL4: {
       SDL_GL_SwapWindow(RendererGlobal->window);
-      break;
-    }
-    case Software: {
       break;
     }
   }

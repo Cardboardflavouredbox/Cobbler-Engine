@@ -272,8 +272,7 @@ void UILuaSet(sol::state* luathing) {
       sol::base_classes, sol::bases<UIthing>());
 
   luathing->new_enum<Renderertype>("Renderertype",
-                                   {{"Software", Renderertype::Software},
-                                    {"OpenGL1", Renderertype::OpenGL1},
+                                   {{"OpenGL1", Renderertype::OpenGL1},
                                     {"OpenGL3", Renderertype::OpenGL3},
                                     {"OpenGL4", Renderertype::OpenGL4},
                                     {"Vulkan", Renderertype::Vulkan}});

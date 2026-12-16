@@ -207,17 +207,6 @@ bool loadPNG(std::filesystem::path path) {
       glBindTexture(GL_TEXTURE_2D, 0);
       break;
     }
-    case Software: {
-      surface = SDL_LoadPNG(path.string().c_str());
-      if (surface == NULL) return false;
-      surface = SDL_ConvertSurfaceAndColorspace(
-          surface, SDL_PIXELFORMAT_INDEX8, RendererGlobal->SRstuff->palette,
-          SDL_COLORSPACE_RGB_DEFAULT, 0);
-      SDL_SetSurfacePalette(surface, RendererGlobal->SRstuff->palette);
-      std::string tempstr = path.filename().string();
-      for (int i = 0; i < 4; i++) tempstr.pop_back();
-      RendererGlobal->SRstuff->textures[tempstr] = surface;
-    }
   }
 
   return true;
@@ -423,36 +412,6 @@ bool setRenderer() {
                           SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
       // SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
       // SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
-      break;
-    }
-    case Software: {
-      SDL_Surface* surface;
-      std::unordered_map<std::string, SDL_Surface*> tempvector;
-      tempvector.reserve(64);
-
-      RendererGlobal->SRstuff = new RendererStuff::SoftwareRenderer();
-
-      RendererGlobal->SRstuff->textures = tempvector;
-
-      surface = SDL_LoadPNG(
-          (Global->GameFolder.string() + "/res/Color_palette.png").c_str());
-
-      RendererGlobal->SRstuff->palette = SDL_GetSurfacePalette(surface);
-      RendererGlobal->window =
-          SDL_CreateWindow("Cobbler Engine", Settings->resolutionx,
-                           Settings->resolutiony, SDL_WINDOW_RESIZABLE);
-      RendererGlobal->SRstuff->renderer =
-          SDL_CreateRenderer(RendererGlobal->window, NULL);
-      SDL_SetRenderVSync(RendererGlobal->SRstuff->renderer,
-                         Settings->vsync ? 1 : SDL_RENDERER_VSYNC_DISABLED);
-      SDL_SetRenderTarget(RendererGlobal->SRstuff->renderer, NULL);
-      RendererGlobal->SRstuff->render_target = SDL_CreateSurface(
-          Settings->resolutionx, Settings->resolutiony, SDL_PIXELFORMAT_INDEX8);
-      SDL_SetSurfacePalette(RendererGlobal->SRstuff->render_target,
-                            RendererGlobal->SRstuff->palette);
-
-      RendererGlobal->SRstuff->pixelsdepth.resize(Settings->resolutionx *
-                                                  Settings->resolutiony);
       break;
     }
   }
@@ -700,7 +659,7 @@ void OpenGLCreateObjects() {
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
-    SDL_Log("%d", glad_glGetError());
+    // SDL_Log("%d", glad_glGetError());
 
     RendererGlobal->GLstuff->GLModels[name] = globjectthing;
   }

@@ -11,7 +11,7 @@
 #define LIB_API
 #endif
 
-enum Renderertype { Software, OpenGL1, OpenGL3, OpenGL4, Vulkan };
+enum Renderertype { OpenGL1, OpenGL3, OpenGL4, Vulkan };
 
 struct SettingsClass {
   uint16_t resolutionx = 1280, resolutiony = 720;

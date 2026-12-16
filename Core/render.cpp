@@ -581,25 +581,6 @@ void renderModelGroup(Modeltransform* modeltrans,
             }
             break;
           }
-            // case Software: {  // software
-            //   for (int j = 0; j < model->faces.size(); j++) {
-            //     glm::vec3 vec[3];
-            //     glm::vec2 uv[3];
-            //     for (int k = 0; k < 3; k++) {
-            //       glm::vec3 pos = model->points[model->faces[j].point[k]];
-            //       pos.x *= Global->Models[i].size.x;
-            //       pos.y *= Global->Models[i].size.y;
-            //       pos.z *= Global->Models[i].size.z;
-            //       pos += modeltrans->position;
-            //       vec[k] = pos;
-            //       uv[k] = glm::vec2(
-            //           {model->faces[j].uv[k].x, 1 -
-            //           model->faces[j].uv[k].y});
-            //     }
-            //     DrawTri(model->texture, vec, uv, 1, 1);
-            //   }
-            //   break;
-            // }
         }
       }
     }

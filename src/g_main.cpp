@@ -60,8 +60,10 @@ void updatefunction() {
 }
 
 int main(int argc, char* argv[]) {
-  // Your Global is running? You better go catch it.
+  // Your Game is running? You better go catch it.
   IsRunning = true;
+
+  IsMainGame = false;
 
   if (!SDL_Init(SDL_INIT_VIDEO)) return -1;
 

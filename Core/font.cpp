@@ -48,13 +48,6 @@ CustomGlyphthing CreateGlyph(FT_GlyphSlot glyph) {
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       break;
     }
-    case Software: {  // software
-      temp.pixels = new unsigned char[temp.width * temp.height];
-      for (int i = 0; i < temp.width * temp.height; i++) {
-        temp.pixels[i] = glyph->bitmap.buffer[i];
-      }
-      break;
-    }
   }
 
   return temp;

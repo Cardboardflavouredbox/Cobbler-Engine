@@ -29,7 +29,9 @@ float updatedeltaTime;
 float renderdeltaTime;
 // pointer to Global variables.
 std::unique_ptr<GlobalClass> Global;
+
 bool IsRunning;
+bool IsMainGame;
 
 // pointer to Settings variables.
 SettingsClass* Settings;

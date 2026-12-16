@@ -15,15 +15,14 @@
 // enums for arguements.
 enum cmdenums {
   // Settings
-  SetRendererAsVulkan,    // Sets Renderer to Vulkan.
-  SetRendererAsOpenGL,    // Sets Renderer to OpenGL.
-  SetRendererAsSoftware,  // THIS WILL BE REMOVED EVENTUALLY.
-  SetFPS,                 // Sets Frame rate.
-  SetFOV,                 // Sets field of view.
-  SetVsync,               // Sets Vsync
-  SetUIScale,             // Sets UIScale
-  SetCrunchyAnim,         // Sets crunchyanimations
-  SetResolution,          // Sets resolution, x first, y second.
+  SetRendererAsVulkan,  // Sets Renderer to Vulkan.
+  SetRendererAsOpenGL,  // Sets Renderer to OpenGL.
+  SetFPS,               // Sets Frame rate.
+  SetFOV,               // Sets field of view.
+  SetVsync,             // Sets Vsync
+  SetUIScale,           // Sets UIScale
+  SetCrunchyAnim,       // Sets crunchyanimations
+  SetResolution,        // Sets resolution, x first, y second.
   // Not Settings lmao
   SetIsDebug,           // Sets Debug.
   ConnectClient,        // Set the IP of the server as a client.
@@ -60,8 +59,6 @@ const std::unordered_map<std::string, cmdenums> stringtoenums = {
     {"VK", SetRendererAsVulkan},
     {"vulkan", SetRendererAsVulkan},
     {"Vulkan", SetRendererAsVulkan},
-    {"Software", SetRendererAsSoftware},
-    {"software", SetRendererAsSoftware},
     {"fps", SetFPS},
     {"fov", SetFOV},
     {"vsync", SetVsync},
@@ -138,11 +135,6 @@ void cmdprocess(std::string input) {
               cmdlines << "Unsupported OpenGL version!\n";
             }
           }
-          break;
-        }
-        case SetRendererAsSoftware: {
-          RenderReset = true;
-          Settings->graphicsmode = Software;
           break;
         }
         case SetVsync: {

@@ -186,30 +186,6 @@ void UIimage::render() {
       glEnd();
       break;
     }
-    case Software: {
-      SDL_Surface* surface = RendererGlobal->SRstuff->textures[texturename];
-      uv[0].x *= surface->w;
-      uv[0].y *= surface->h;
-      uv[1].x *= surface->w;
-      uv[1].y *= surface->h;
-      for (int i = 0; i < realsize.y; i++) {
-        for (int j = 0; j < realsize.x; j++) {
-          uint8_t color = static_cast<uint8_t*>(surface->pixels)[int(
-              uv[0].x + j + surface->pitch * (uv[0].y + i))];
-          if (color > 0) {
-            RendererGlobal->SRstuff
-                ->pixelsdepth[((int)realpos.x + j) +
-                              ((int)realpos.y + i) *
-                                  RendererGlobal->SRstuff->pitch] = 0;
-            RendererGlobal->SRstuff
-                ->pixels[((int)realpos.x + j) +
-                         ((int)realpos.y + i) *
-                             RendererGlobal->SRstuff->pitch] = color;
-          }
-        }
-      }
-      break;
-    }
   }
 }
 

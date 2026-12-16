@@ -52,12 +52,6 @@ void events() {
             SDL_GetWindowDisplayScale(RendererGlobal->window);
 
         switch (Settings->graphicsmode) {
-          case Software: {  // software
-            // resize pixelsdepth buffer
-            RendererGlobal->SRstuff->pixelsdepth.resize(Settings->resolutionx *
-                                                        Settings->resolutiony);
-            break;
-          }
           case OpenGL4:
           case OpenGL3: {  // opengl newer
             GLsetviewportdata();
