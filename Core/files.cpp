@@ -1372,6 +1372,7 @@ bool SetGame() {
   Lights[0]->color[2] = 1;
   Lights[0]->position = glm::vec3(1, 1, 16);
 
+  textinputing = false;
   IsMainGame = true;
   return true;
 }

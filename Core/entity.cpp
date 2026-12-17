@@ -136,7 +136,7 @@ void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
     glm::vec3 ray[2];
     ray[0] = Camera->pos;
     ray[1] = (Camera->lookat - Camera->pos) * 128.f + Camera->pos;
-    movecollisionresult tempresult;
+    raycollisionresult tempresult;
     raycastcheck(ray, entity->teamindex, tempresult);
 
     if (tempresult.dist <= 0) {
@@ -173,7 +173,7 @@ void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
   // Lights[lightindex]->color[1] = 0.9f;
   // Lights[lightindex]->color[2] = 0.5f;
 
-  movecollisionresult resultthing;
+  raycollisionresult resultthing;
 
   raycastcheck(ray, entity->teamindex, resultthing);
 

@@ -23,7 +23,7 @@ struct LIB_API raycheckresult {
 LIB_API raycheckresult capsuleraycheck(glm::vec3 a0, glm::vec3 a1, glm::vec3 b0,
                                        glm::vec3 b1);
 
-struct LIB_API movecollisionresult {
+struct LIB_API raycollisionresult {
   float dist = 0;
   bool CollidedwithEntityAtAll;
   bool CollidedWithPlayer;
@@ -31,12 +31,8 @@ struct LIB_API movecollisionresult {
 };
 
 extern "C" {
-LIB_API glm::vec3 movecollisioncheck(
-    glm::vec3 hitbox[], glm::vec3 checkposition, float radius, int teamindex,
-    movecollisionresult& resultinfo,
-    Entity* movingentity);  // returns the face normal
 LIB_API void raycastcheck(glm::vec3 hitbox[], int teamindex,
-                          movecollisionresult& resultinfo);
+                          raycollisionresult& resultinfo);
 LIB_API float Entityraycheck(
     glm::vec3 ray[], Entity* checkentity);  // returns dist (-1 if not collided)
 LIB_API void EntityMove(Entity* tempentity);

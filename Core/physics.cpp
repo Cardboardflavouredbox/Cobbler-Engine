@@ -371,13 +371,17 @@ bool BSPraything(glm::vec3 start, glm::vec3 end, int index,
   return true;
 }
 
+struct movecollisionresult {
+  bool HitGround = false, Collided = false;
+  glm::vec3 CombinedNormal = glm::vec3(0.f);
+};
+
 // checks if you collided with triangle while you moved.
 // returns glm::vec3(0) if you haven't collided at all.
 // returns the normal of collided triangle if you have.
-glm::vec3 movecollisioncheck(glm::vec3 hitbox[], glm::vec3 checkposition,
-                             float radius, int teamindex,
-                             movecollisionresult& resultinfo,
-                             Entity* movingentity) {
+movecollisionresult movecollisioncheck(glm::vec3 hitbox[],
+                                       glm::vec3 checkposition, float radius,
+                                       int teamindex, Entity* movingentity) {
   if (movingentity != NULL) {
     for (int i = 0; i < GlobalMapStuff->KillboxFaces.size(); i++) {
       float disttemp;
@@ -393,8 +397,7 @@ glm::vec3 movecollisioncheck(glm::vec3 hitbox[], glm::vec3 checkposition,
     }
   }
 
-  movecollisionresult resultthing;
-  glm::vec3 result = glm::vec3(0);
+  movecollisionresult result;
 
   glm::vec3 playerpos = checkposition + hitbox[0] / 2.f + hitbox[1] / 2.f;
 
@@ -407,28 +410,46 @@ glm::vec3 movecollisioncheck(glm::vec3 hitbox[], glm::vec3 checkposition,
     recursiveBSPadd(0, Faces);
   }
 
-  for (auto& face : Faces) {
-    float disttemp;
-    glm::vec3 normal;
-    if (CapsuleTriCheck(
-            GlobalMapBSP->Points[face[0]], GlobalMapBSP->Points[face[1]],
-            GlobalMapBSP->Points[face[2]], hitbox[0] + checkposition,
-            hitbox[1] + checkposition, radius, disttemp, normal)) {
-      if (resultthing.dist == 0 || resultthing.dist > disttemp) {
-        result = normal;
-        resultthing.dist = disttemp;
-        resultthing.CollidedWithPlayer = false;
-        resultthing.CollidedwithEntityAtAll = false;
+  glm::vec3 capA = hitbox[0] + checkposition;
+  glm::vec3 capB = hitbox[1] + checkposition;
+  for (int i = 0; i < 3; i++) {
+    bool check = false;
+    for (auto& face : Faces) {
+      float disttemp;
+      glm::vec3 normal;
+      if (CapsuleTriCheck(GlobalMapBSP->Points[face[0]],
+                          GlobalMapBSP->Points[face[1]],
+                          GlobalMapBSP->Points[face[2]], capA, capB, radius,
+                          disttemp, normal)) {
+        disttemp -= radius;
+        disttemp *= -1;
+        normal = glm::normalize(normal);
+        if (disttemp > 0.0f) {
+          glm::vec3 normalresult = normal * disttemp;
+          result.CombinedNormal += normalresult;
+          capA -= normalresult;
+          capB -= normalresult;
+          result.Collided = true;
+          check = true;
+
+          if (!result.HitGround) {
+            float anglething = Slopecheck(normal);
+            if (anglething < 0) anglething *= -1;
+            if (anglething > 135) {
+              result.HitGround = true;
+            }
+          }
+        }
       }
     }
+    if (!check) break;
   }
-  resultinfo = resultthing;
   return result;
 }
 
 void raycastcheck(glm::vec3 hitbox[], int teamindex,
-                  movecollisionresult& resultinfo) {
-  movecollisionresult resultthing;
+                  raycollisionresult& resultinfo) {
+  raycollisionresult resultthing;
   resultthing.dist = 0;
 
   std::vector<std::array<uint32_t, 3>> Faces;
@@ -478,26 +499,6 @@ void raycastcheck(glm::vec3 hitbox[], int teamindex,
   resultinfo = resultthing;
 }
 
-glm::vec3 collisionloop(Entity* tempentity, glm::vec3 tempposition) {
-  movecollisionresult resultthing;
-
-  glm::vec3 hitbox[2] = {
-      glm::vec3(0, 0, tempentity->hitboxradius),
-      glm::vec3(0, 0, tempentity->hitboxlength - tempentity->hitboxradius)};
-
-  glm::vec3 normal =
-      movecollisioncheck(hitbox, tempposition, tempentity->hitboxradius,
-                         tempentity->teamindex, resultthing, tempentity);
-
-  float dist = -resultthing.dist + tempentity->hitboxradius;
-  // SDL_Log("%f", distfirst);
-  glm::vec3 newmove = dist * glm::normalize(normal);
-
-  if (normal == glm::vec3(0)) newmove = glm::vec3(0);
-
-  return -newmove;
-}
-
 // entity movement function.
 // OPTIMIZE THIS LATER!! THIS IS HORRID.
 // Also add more comments! This looks like nonsense to most people.
@@ -518,162 +519,32 @@ void EntityMove(Entity* tempentity) {
   glm::vec3 tempposition = tempentity->position,
             moveresult = glm::vec3({0, 0, 0});
 
+  float movelen = glm::length(tempmove);
+
   // set how much to loop.
-  int temp = sqrtf(tempmove.x * tempmove.x + tempmove.y * tempmove.y) /
-                 tempentity->hitboxradius * 2 +
-             1;
-  // get move distance of one loop.
-  float dist =
-      sqrtf(tempmove.x * tempmove.x + tempmove.y * tempmove.y) / float(temp);
+  int temp = movelen / tempentity->hitboxradius * 4.f + 2;
 
+  tempentity->Collided = false;
+  tempentity->IsGrounded = false;
   for (int i = 0; i < temp; i++) {
-    tempposition.x += tempmove.x / (float)temp;
-    tempposition.y += tempmove.y / (float)temp;
-    movecollisionresult resultthing;
-    glm::vec3 normal =
+    tempposition += tempmove / (float)temp;
+    moveresult += tempmove / (float)temp;
+    movecollisionresult result =
         movecollisioncheck(hitbox, tempposition, tempentity->hitboxradius,
-                           tempentity->teamindex, resultthing, tempentity);
-    float distfirst = resultthing.dist;
+                           tempentity->teamindex, tempentity);
 
-    // didn't collide with anything while moving on x and y axis.
-    if (normal == glm::vec3(0)) {
-      tempentity->Collided = false;
-      moveresult.x += tempmove.x / (float)temp;
-      moveresult.y += tempmove.y / (float)temp;
-      // go down a little bit just in case you're on a downwards slope.
-      if (tempentity->gravity != 0) {
-        for (int j = 1; j <= 16; j++) {
-          movecollisionresult resultthing;
-          glm::vec3 tempnormal = movecollisioncheck(
-              hitbox, tempposition - glm::vec3(0, 0, j * dist / 16.f),
-              tempentity->hitboxradius, tempentity->teamindex, resultthing,
-              tempentity);
-          float disttemp = resultthing.dist;
-          if (tempnormal != glm::vec3(0)) {
-            disttemp -= tempentity->hitboxradius;
-            moveresult.z -= j * dist / 16.f + disttemp;
-            tempposition.z -= j * dist / 16.f + disttemp;
-            break;
-          }
-        }
-      }
-    }
-    // collided with something while moving on x and y axis.
-    else {
-      bool check = false;
-      float disttempcache = 0;
+    if (result.Collided && glm::length(result.CombinedNormal) >
+                               0.0001f) {  // collided with something
       tempentity->Collided = true;
-      if (tempentity->gravity != 0) {
-        // try moving up just in case it's an upwards slope.
-        for (int j = 1; j <= 16; j++) {
-          movecollisionresult resultthing;
-          glm::vec3 tempnormal = movecollisioncheck(
-              hitbox, tempposition + glm::vec3(0, 0, j * dist / 16.f),
-              tempentity->hitboxradius, tempentity->teamindex, resultthing,
-              tempentity);
-          float disttemp = resultthing.dist;
-          if (tempnormal == glm::vec3(0)) {
-            if (disttempcache != 0)
-              disttempcache = tempentity->hitboxradius - disttempcache;
-            moveresult.x += tempmove.x / (float)temp;
-            moveresult.y += tempmove.y / (float)temp;
-            moveresult.z += (j - 1) * dist / 16.f - disttempcache;
-            tempposition.z += (j - 1) * dist / 16.f - disttempcache;
-            // dist -= (j-1) * dist / 16.f;
-            check = true;
-            break;
-          }
-          disttempcache = disttemp;
-        }
-      }
-      if (!check) {
-        moveresult.x += tempmove.x / (float)temp;
-        moveresult.y += tempmove.y / (float)temp;
-        // normal.z = 0;
-        distfirst = -distfirst + tempentity->hitboxradius;
-        // SDL_Log("%f", distfirst);
-        glm::vec3 newmove = distfirst * glm::normalize(normal);
 
-        if (normal == glm::vec3(0)) newmove = glm::vec3(0);
+      if (!tempentity->IsGrounded) tempentity->IsGrounded = result.HitGround;
 
-        tempposition -= newmove;
-        moveresult -= newmove;
-
-        glm::vec3 tempvec3(1);
-        while (glm::length(tempvec3) > 0.00001) {
-          tempvec3 = collisionloop(tempentity, tempposition);
-
-          tempposition += tempvec3;
-          moveresult += tempvec3;
-        }
-        // break;
-      }
+      moveresult -= result.CombinedNormal;
+      tempposition -= result.CombinedNormal;
     }
   }
 
-  tempposition = moveresult + tempentity->position;
-  temp = (std::fabs(tempmove.z) / tempentity->hitboxradius) * 16 + 1;
-  for (int i = 0; i < temp; i++) {
-    tempposition.z += tempmove.z / (float)temp;
-    movecollisionresult resultthing;
-    glm::vec3 tempnormal =
-        movecollisioncheck(hitbox, tempposition, tempentity->hitboxradius,
-                           tempentity->teamindex, resultthing, tempentity);
-    float disttempbase = resultthing.dist;
-    if (tempnormal == glm::vec3(0)) {
-      tempentity->IsGrounded = false;
-      moveresult.z += tempmove.z / (float)temp;
-    } else {
-      float anglething = Slopecheck(tempnormal);
-      if (anglething < 0) anglething *= -1;
-      if (anglething > 135) {
-        tempentity->IsGrounded = true;
-        break;
-      } else if (anglething < 45) {
-        tempentity->IsGrounded = false;
-        tempentity->Collided = true;
-        break;
-      } else {
-        tempnormal.z = 0;
-        tempnormal = glm::normalize(tempnormal);
-
-        float dist = -(64.f * dt / (float)temp);
-        int result = 0;
-
-        float distthing = 0;
-        for (int j = 1; j <= 16; j++) {
-          tempposition.x += tempnormal.x * dist * j / 16.f;
-          tempposition.y += tempnormal.y * dist * j / 16.f;
-          movecollisionresult resultthing;
-          if (movecollisioncheck(hitbox, tempposition, tempentity->hitboxradius,
-                                 tempentity->teamindex, resultthing,
-                                 tempentity) == glm::vec3(0)) {
-            distthing = resultthing.dist;
-            result = j;
-          }
-          tempposition.x -= tempnormal.x * dist * j / 16.f;
-          tempposition.y -= tempnormal.y * dist * j / 16.f;
-          if (result > 0) break;
-        }
-        if (result == 0) {
-          tempentity->IsGrounded = true;
-          tempposition.z -= tempentity->hitboxradius - disttempbase;
-          break;
-        } else {
-          tempentity->IsGrounded = false;
-          moveresult.x += tempnormal.x * dist * result / 16.f;
-          moveresult.y += tempnormal.y * dist * result / 16.f;
-          // tempentity->velocityvec3.x += tempnormal.x * dist * result / 16.f;
-          // tempentity->velocityvec3.y += tempnormal.y * dist * result / 16.f;
-          tempposition.x += tempnormal.x * dist * result / 16.f;
-          tempposition.y += tempnormal.y * dist * result / 16.f;
-          moveresult.z += tempmove.z / (float)temp;
-        }
-      }
-    }
-  }
-
-  tempentity->position = (tempentity->position + moveresult);
+  tempentity->position += moveresult;
   glm::vec2 tempvec =
       glm::vec2({tempentity->velocityvec3.x, tempentity->velocityvec3.y});
 
@@ -686,7 +557,7 @@ void EntityMove(Entity* tempentity) {
   tempentity->velocityvec3.y = tempvec.y;
 
   if (tempentity->IsGrounded) {
-    tempentity->velocityvec3.z = 0.0f;
+    tempentity->velocityvec3.z = 0.f;
     tempentity->Collided = true;
   }
 }
