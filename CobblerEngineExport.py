@@ -1,5 +1,40 @@
 import bpy
 from mathutils import Matrix
+import os
+
+
+def get_base_color_texture_name(material):
+    texture = ""
+
+    if not material or not material.use_nodes:
+        return None
+
+    principled = next(
+        (node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"),
+        None,
+    )
+    if not principled:
+        return None
+
+    # Check if the Base Color input has a connection
+    base_color_input = principled.inputs.get("Base Color")
+    if not base_color_input or not base_color_input.is_linked:
+        return None
+
+    from_node = base_color_input.links[0].from_node
+
+    if from_node.type == "TEX_IMAGE" and from_node.image:
+        texture += from_node.image.name
+
+    roughness_input = principled.inputs.get("Roughness")
+    if roughness_input and roughness_input.is_linked:
+
+        from_node = roughness_input.links[0].from_node
+
+        if from_node.type == "TEX_IMAGE" and from_node.image:
+            texture += " " + from_node.image.name
+
+    return texture
 
 
 def actionset(action):
@@ -123,9 +158,8 @@ def write_some_data(context, filepath):
 
                         for s in obj.material_slots:
                             if s.material and s.material.use_nodes:
-                                for n in s.material.node_tree.nodes:
-                                    if n.type == "TEX_IMAGE":
-                                        f.write(f"T {n.image.name}\n")
+                                tempstr = get_base_color_texture_name(s.material)
+                                f.write(f"T {tempstr}\n")
 
                         for vert in obj.data.vertices:
                             # Convert local coordinate to world coordinate

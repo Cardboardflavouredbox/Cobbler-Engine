@@ -1077,9 +1077,13 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
       modelgroup.Bonemap[hitboxboneindex].bonehitbox.faces.push_back(face);
     } else if (strcmp(lineHeader, "T") == 0) {  // Textures.
       char temp[256] = {};
-      fscanf(file, "%s\n", temp);
-      std::string tempstr2(temp);
-      model.texture = tempstr2;
+      char check;
+      fscanf(file, "%s%c", temp, &check);
+      model.texture = std::string(temp);
+      if (check == ' ') {
+        fscanf(file, "%s\n", temp);
+        model.roughmap = std::string(temp);
+      }
     }
   }
   fclose(file);
