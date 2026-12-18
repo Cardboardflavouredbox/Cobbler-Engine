@@ -288,8 +288,11 @@ void UILuaSet(sol::state* luathing) {
       &SettingsClass::autoreload, "crunchyanimations",
       &SettingsClass::crunchyanimations);
 
-  luathing->new_usertype<Inputs>("Inputs", sol::constructors<Inputs()>(),
-                                 "Keys", &Inputs::Keys);
+  luathing->new_usertype<Inputs>(
+      "Inputs", sol::constructors<Inputs()>(), "Keys", &Inputs::Keys,
+      "leftclick", &Inputs::leftclick, "rightclick", &Inputs::rightclick,
+      "MouseDelta", &Inputs::MouseDelta, "MousePos", &Inputs::MousePos,
+      "MouseScroll", &Inputs::MouseScroll);
 
   LuaEntitySet(luathing);
 }
