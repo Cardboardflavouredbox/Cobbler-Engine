@@ -1473,6 +1473,8 @@ bool init() {
   UIGlobalStuff->lua["Settings"] = Settings;
   UIGlobalStuff->lua["LocalPlayer"] = LocalPlayer;
 
+  UIGlobalStuff->lua["startlevel"] = Global->LoadedStuff->startlevel;
+  UIGlobalStuff->lua["cmdprocess"] = cmdprocess;
   UIGlobalStuff->lua["GetPause"] = GetPause;
   UIGlobalStuff->lua["GetIsMainGame"] = GetIsMainGame;
   UIGlobalStuff->lua["GetCmdLines"] = GetCmdLines;
@@ -1480,6 +1482,7 @@ bool init() {
 
   UIGlobalStuff->luaupdate = UIGlobalStuff->lua["luaupdate"];
   UIGlobalStuff->lualateupdate = UIGlobalStuff->lua["lualateupdate"];
+  UIGlobalStuff->luainput = UIGlobalStuff->lua["luainput"];
   UIGlobalStuff->lua["UIlist"] = &UIGlobalStuff->UIlist;
   UIGlobalStuff->lua["AddUITextInputBox"] = AddUITextInputBox;
   UIGlobalStuff->lua["AddUIimage"] = AddUIimage;

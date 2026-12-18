@@ -797,5 +797,6 @@ void update() {
   //         Entities[1]->position[2]);
 
   // if (curlpostfield->hasdata && Global->LoggedIn) CobblerSendCurlData();
+  UIGlobalStuff->luainput(LocalInputs);
   UIGlobalStuff->lualateupdate();
 }

@@ -1,4 +1,6 @@
 #pragma once
+#include <array>
+
 #include "glm/vec2.hpp"
 
 #ifdef _WIN32
@@ -13,7 +15,8 @@
 
 struct Inputs {
  public:
-  unsigned char Keys[512] = {}, leftclick = 0, rightclick = 0;
+  std::array<unsigned char, 512> Keys;
+  unsigned char leftclick = 0, rightclick = 0;
   glm::vec2 MouseDelta, MousePos, MouseScroll;
 };
 LIB_API extern Inputs* LocalInputs;

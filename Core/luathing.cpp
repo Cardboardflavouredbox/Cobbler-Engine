@@ -1,6 +1,7 @@
 #include "luathing.h"
 
 #include "entity.h"
+#include "inputs.h"
 #include "player.h"
 #include "settings.h"
 #include "ui.h"
@@ -286,6 +287,9 @@ void UILuaSet(sol::state* luathing) {
       &SettingsClass::mousesensitivity, "autoreload",
       &SettingsClass::autoreload, "crunchyanimations",
       &SettingsClass::crunchyanimations);
+
+  luathing->new_usertype<Inputs>("Inputs", sol::constructors<Inputs()>(),
+                                 "Keys", &Inputs::Keys);
 
   LuaEntitySet(luathing);
 }
