@@ -554,6 +554,12 @@ void OpenGLCreateObjects() {
 
     globjectthing.texture = RendererGlobal->GLstuff->textures[model.texture];
 
+    if (model.roughmap != "") {
+      globjectthing.roughmap =
+          RendererGlobal->GLstuff->textures[model.roughmap];
+      globjectthing.hasroughmap = true;
+    }
+
     globjectthing.shader = shadertemp;
 
     std::vector<float> vertices;

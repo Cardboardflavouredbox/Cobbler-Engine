@@ -52,7 +52,8 @@ struct RendererStuff {
     SDL_GLContext GLContext;
     std::unordered_map<std::string, GLuint> textures;
     struct GLObject {
-      GLuint texture;
+      bool hasroughmap = false;
+      GLuint texture, roughmap;
       GLuint VBOthing, VAOthing;
       uint32_t size = 0;
       GLuint shader;

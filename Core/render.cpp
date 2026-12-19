@@ -486,6 +486,20 @@ void renderModelGroup(Modeltransform* modeltrans,
                   RendererGlobal->GLstuff->GLModels[modelname].texture);
               glUniform1i(glGetUniformLocation(shadertemp, "InputTexture"), 0);
 
+              if (RendererGlobal->GLstuff->GLModels[modelname].hasroughmap) {
+                glActiveTexture(GL_TEXTURE1);
+                glBindTexture(
+                    GL_TEXTURE_2D,
+                    RendererGlobal->GLstuff->GLModels[modelname].roughmap);
+                glUniform1i(
+                    glGetUniformLocation(shadertemp, "RoughnessTexture"), 1);
+                glUniform1i(
+                    glGetUniformLocation(shadertemp, "hasRoughnessTexture"), 1);
+              } else {
+                glUniform1i(
+                    glGetUniformLocation(shadertemp, "hasRoughnessTexture"), 0);
+              }
+
               glUniform1f(glGetUniformLocation(shadertemp, "lookdirx"),
                           modeltrans->lookdir.x);
 

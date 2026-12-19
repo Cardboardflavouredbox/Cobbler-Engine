@@ -9,6 +9,8 @@ in vec3 FragPos;
 in vec2 TexCoord;
 
 uniform sampler2D InputTexture;
+uniform int hasRoughnessTexture;
+uniform sampler2D RoughnessTexture;
 uniform int lightcnt;
 uniform float ambientStrength;
 uniform vec3 ambientColor;
@@ -20,6 +22,14 @@ uniform vec3 viewPos;
 
 void main() {
   vec4 tempcolor = texture(InputTexture, vec2(TexCoord.x, 1 - TexCoord.y));
+
+  float temprough;
+  if (hasRoughnessTexture == 1)
+    temprough =
+        1.0 - texture(RoughnessTexture, vec2(TexCoord.x, 1 - TexCoord.y)).a;
+  else
+    temprough = 0.5;
+
   if (tempcolor.a < 0.1)
     discard;
   vec3 result = vec3(0, 0, 0);
@@ -40,9 +50,9 @@ void main() {
     vec3 reflectDir = reflect(-lightDir, norm);
 
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
-    vec3 specular = specularStrength[i] * spec * Color;
+    vec3 specular = specularStrength[i] * 2.0 * spec * Color;
 
-    result += (diffuse + specular) * tempcolor.xyz;
+    result += (diffuse + temprough * specular) * tempcolor.xyz;
   }
   vec3 ambient = ambientStrength * ambientColor;
   result += ambient * tempcolor.xyz;

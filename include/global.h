@@ -38,7 +38,7 @@ struct GlobalClass {
   bool pause = false;
 
   struct Model {
-    std::string texture, roughmap;
+    std::string texture, roughmap = "";
     struct Vertex {
       glm::vec3 pos;
       struct boneweight {

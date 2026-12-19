@@ -24,7 +24,7 @@ struct Light {
   uint32_t Lightindex;
   float starttime, timeleft;
 
-  float startspecularStrength = 0.5f, specularStrength = 0.5f;
+  float startspecularStrength = 1.0f, specularStrength = 1.0f;
   float startdiffusionStrength = 1.f, diffusionStrength = 1.f;
 
   float color[3] = {1, 1, 1};
