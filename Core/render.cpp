@@ -168,7 +168,11 @@ BoneResult applyboneactions(const uint32_t& bonecode,
 
     glm::vec3 boneaxis = glm::normalize(bone->tail - bone->head);
 
-    glm::quat axisquat = glm::quatLookAt(glm::vec3(0, 1, 0), boneaxis);
+    glm::quat swing = glm::rotation(glm::vec3(0.0f, 1.0f, 0.0f), boneaxis);
+
+    glm::quat twist = glm::angleAxis(bone->roll, boneaxis);
+
+    glm::quat axisquat = glm::normalize(twist * swing);
 
     glm::vec3 axis = axisquat * baseaxis;
 
