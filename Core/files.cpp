@@ -102,7 +102,7 @@ void freeRenderer() {
 
       for (auto& i : RendererGlobal->GLstuff->GLModels) {
         glDeleteBuffers(1, &i.second.VBOthing);
-        glDeleteBuffers(1, &i.second.VAOthing);
+        glDeleteVertexArrays(1, &i.second.VAOthing);
       }
 
       glDeleteVertexArrays(1,
