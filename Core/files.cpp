@@ -947,8 +947,7 @@ void loadAnim(const std::filesystem::directory_entry& entry) {
           float temp;
           fscanf(file, "%u/%f%c", &index2, &temp, &newlinecheck);
 
-          AnimMap[poseindex].Poses[boneindex].rot.try_emplace(index2);
-          AnimMap[poseindex].Poses[boneindex].rot[index2][(index + 3) % 4] =
+          AnimMap[poseindex].Poses[boneindex].rot[(index + 3) % 4][index2] =
               temp;
         }
       } else if (strcmp(thing, "scale") == 0) {

@@ -46,7 +46,7 @@ struct ModelGroupClass {
 struct ModelAnim {
   struct PosesStruct {
     std::map<uint32_t, glm::vec3> pos, scale;
-    std::map<uint32_t, glm::quat> rot;
+    std::array<std::map<uint32_t, float>, 4> rot;
   };
   // bonecode
   std::unordered_map<uint32_t, PosesStruct> Poses;

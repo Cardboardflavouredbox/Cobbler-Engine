@@ -99,10 +99,12 @@ def write_some_data(context, filepath):
                             f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/"
                         )
 
+                        rest_mat = matrix_world @ bone.matrix_local
+
                         cols = []
                         for col in range(4):
                             vals = " ".join(
-                                f"{bone.matrix_local[row][col]:.6f}" for row in range(4)
+                                f"{rest_mat[row][col]:.6f}" for row in range(4)
                             )
                             cols.append(f"{vals}")
                         body = "/".join(cols)
@@ -134,10 +136,12 @@ def write_some_data(context, filepath):
                             f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/"
                         )
 
+                        rest_mat = matrix_world @ bone.matrix_local
+
                         cols = []
                         for col in range(4):
                             vals = " ".join(
-                                f"{bone.matrix_local[row][col]:.6f}" for row in range(4)
+                                f"{rest_mat[row][col]:.6f}" for row in range(4)
                             )
                             cols.append(f"{vals}")
                         body = "/".join(cols)

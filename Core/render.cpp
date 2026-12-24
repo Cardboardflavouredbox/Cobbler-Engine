@@ -59,7 +59,6 @@ posesresult posesmapprocess(uint32_t bonecode, uint32_t actioncode,
   if (AnimMap[actioncode].Poses.contains(bonecode)) {
     auto& posespos = AnimMap[actioncode].Poses[bonecode].pos;
     auto& posesscale = AnimMap[actioncode].Poses[bonecode].scale;
-    auto& posesrot = AnimMap[actioncode].Poses[bonecode].rot;
 
     if (!posespos.empty()) {
       auto it = posespos.lower_bound((uint32_t)std::ceilf(frame));
@@ -99,34 +98,32 @@ posesresult posesmapprocess(uint32_t bonecode, uint32_t actioncode,
       }
     }
 
-    if (!posesrot.empty()) {
-      auto it = posesrot.lower_bound((uint32_t)std::ceilf(frame));
+    for (int i = 0; i < 4; i++) {
+      auto& posesrot = AnimMap[actioncode].Poses[bonecode].rot[i];
+      if (!posesrot.empty()) {
+        auto it = posesrot.lower_bound((uint32_t)std::ceilf(frame));
 
-      if (it == posesrot.end()) {
-        result.rot = posesrot.rbegin()->second;
-      } else if (it->first == frame || it == posesrot.begin()) {
-        result.rot = it->second;
-      } else {
-        auto prev_it = std::prev(it);
+        if (it == posesrot.end()) {
+          result.rot[i] = posesrot.rbegin()->second;
+        } else if (it->first == frame || it == posesrot.begin()) {
+          result.rot[i] = it->second;
+        } else {
+          auto prev_it = std::prev(it);
 
-        float next_frame = it->first;
-        float prev_frame = prev_it->first;
+          float next_frame = it->first;
+          float prev_frame = prev_it->first;
 
-        float a = (frame - prev_frame) / (next_frame - prev_frame);
+          float a = (frame - prev_frame) / (next_frame - prev_frame);
 
-        glm::quat tempquat1 = (prev_it->second), tempquat2 = (it->second);
+          float tempquat1 = (prev_it->second), tempquat2 = (it->second);
 
-        if (glm::dot(tempquat1, tempquat2) < 0.0f) {
-          tempquat2 = -tempquat2;
+          float tempresult = glm::mix(tempquat1, tempquat2, a);
+
+          result.rot[i] = tempresult;
         }
-        tempquat1 = (tempquat1);
-        tempquat2 = (tempquat2);
-
-        glm::quat tempresult = glm::mix(tempquat1, tempquat2, a);
-
-        result.rot = tempresult;
       }
     }
+    result.rot = glm::normalize(result.rot);
   }
   return result;
 }
@@ -168,9 +165,15 @@ glm::mat4 applyboneactions(const uint32_t& bonecode,
     poseresultthing.scale *= glm::mix(
         poseresultthing2.scale, poseresultthing3.scale, action.lerpamount);
 
+    glm::quat q0 = poseresultthing2.rot;
+    glm::quat q1 = poseresultthing3.rot;
+
+    if (glm::dot(q0, q1) < 0.0f) {
+      q1 = -q1;
+    }
+
     poseresultthing.rot =
-        poseresultthing.rot *
-        glm::mix(poseresultthing2.rot, poseresultthing3.rot, action.lerpamount);
+        poseresultthing.rot * glm::slerp(q0, q1, action.lerpamount);
   }
 
   glm::mat4 poseresult = transtomatrix(
