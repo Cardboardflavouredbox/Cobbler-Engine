@@ -96,14 +96,24 @@ def write_some_data(context, filepath):
                                 scale[i] *= obj.parent.scale[i]
 
                         f.write(
-                            f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/{pos[0]:f} {pos[1]:f} {pos[2]:f}/{scale[0]:f} {scale[1]:f} {scale[2]:f}/{global_quat[0]:f} {global_quat[1]:f} {global_quat[2]:f} {global_quat[3]:f} {parentname}\n"
+                            f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/"
                         )
+
+                        cols = []
+                        for col in range(4):
+                            vals = " ".join(
+                                f"{bone.matrix_local[row][col]:.6f}" for row in range(4)
+                            )
+                            cols.append(f"{vals}")
+                        body = "/".join(cols)
+                        f.write(f"{body}")
+
+                        f.write(f" {parentname}\n")
             else:
                 if obj.type == "ARMATURE":
                     bones = obj.data.bones
                     pos = obj.location
                     for bone in bones:
-                        global_quat = (1, 0, 0, 0)
                         p_bone = obj.pose.bones.get(bone.name)
                         head = matrix_world @ bone.head_local
                         tail = matrix_world @ bone.tail_local
@@ -120,15 +130,20 @@ def write_some_data(context, filepath):
                             p_bone.matrix.to_3x3()
                         )
 
-                        scale = obj.scale.copy()
-
-                        if obj.parent:
-                            for i in range(3):
-                                scale[i] *= obj.parent.scale[i]
-
                         f.write(
-                            f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/{pos[0]:f} {pos[1]:f} {pos[2]:f}/{scale[0]:f} {scale[1]:f} {scale[2]:f}/{global_quat[0]:f} {global_quat[1]:f} {global_quat[2]:f} {global_quat[3]:f} {parentname}\n"
+                            f"SB {bone.name} {roll_radians:f}/{head[0]:f} {head[1]:f} {head[2]:f}/{tail[0]:f} {tail[1]:f} {tail[2]:f}/"
                         )
+
+                        cols = []
+                        for col in range(4):
+                            vals = " ".join(
+                                f"{bone.matrix_local[row][col]:.6f}" for row in range(4)
+                            )
+                            cols.append(f"{vals}")
+                        body = "/".join(cols)
+                        f.write(f"{body}")
+
+                        f.write(f" {parentname}\n")
                 elif obj.type == "MESH" and not obj.get("Exclude"):
                     active_uv_layer = obj.data.uv_layers.active.data
 

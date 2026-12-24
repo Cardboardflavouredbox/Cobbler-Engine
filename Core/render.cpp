@@ -36,6 +36,17 @@ ScreenPoint ToScreenSpace(glm::vec3 P) {
   return screenpos;
 }
 
+glm::mat4 transtomatrix(const glm::vec3& pos, const glm::vec3& scale,
+                        const glm::quat& rot) {
+  glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), pos);
+
+  glm::mat4 rotationMatrix = glm::toMat4(rot);
+
+  glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), scale);
+
+  return translationMatrix * rotationMatrix * scaleMatrix;
+}
+
 struct posesresult {
   glm::vec3 pos = glm::vec3(0), scale = glm::vec3(1);
   glm::quat rot = glm::quat(1, 0, 0, 0);
@@ -125,100 +136,47 @@ struct actionapplystruct {
   float lerpamount = 0.f, frame = 0.f;
 };
 
-BoneResult applyboneactions(const uint32_t& bonecode,
-                            const ModelGroupClass::Bone& inputbone,
-                            std::vector<actionapplystruct> actions,
-                            ModelGroupClass* modelgroup) {
-  uint32_t boneindex = bonecode;
-  BoneResult boneresult;
-  boneresult.head = inputbone.head;
-  boneresult.rot = glm::quat(1, 0, 0, 0);
-  boneresult.scale = glm::vec3(1);
+glm::mat4 applyboneactions(const uint32_t& bonecode,
+                           const std::vector<actionapplystruct>& actions,
+                           ModelGroupClass* modelgroup) {
+  ModelGroupClass::Bone* bone = &modelgroup->Bonemap[bonecode];
+  glm::mat4 boneresult = bone->restpose;
   // apply bones
-  while (boneindex != uint32_t(-1)) {
-    ModelGroupClass::Bone* bone = &modelgroup->Bonemap[boneindex];
 
-    posesresult poseresultthing;
+  posesresult poseresultthing;
 
-    for (auto& action : actions) {
-      float frame = action.frame;
+  if (bone->parent != uint32_t(-1)) {
+    glm::mat4 tempmat = applyboneactions(bone->parent, actions, modelgroup);
 
-      if (Settings->crunchyanimations) frame = std::floorf(frame);
+    boneresult =
+        glm::inverse(modelgroup->Bonemap[bone->parent].restpose) * boneresult;
+    boneresult = tempmat * boneresult;
+  }
+  for (auto& action : actions) {
+    float frame = action.frame;
 
-      posesresult poseresultthing2 =
-                      posesmapprocess(boneindex, action.actioncode[0], frame),
-                  poseresultthing3 =
-                      posesmapprocess(boneindex, action.actioncode[1], frame);
+    if (Settings->crunchyanimations) frame = std::floorf(frame);
 
-      poseresultthing.pos += glm::mix(poseresultthing2.pos,
-                                      poseresultthing3.pos, action.lerpamount);
+    posesresult poseresultthing2 =
+                    posesmapprocess(bonecode, action.actioncode[0], frame),
+                poseresultthing3 =
+                    posesmapprocess(bonecode, action.actioncode[1], frame);
 
-      poseresultthing.scale *= glm::mix(
-          poseresultthing2.scale, poseresultthing3.scale, action.lerpamount);
+    poseresultthing.pos +=
+        glm::mix(poseresultthing2.pos, poseresultthing3.pos, action.lerpamount);
 
-      poseresultthing.rot = poseresultthing.rot * glm::mix(poseresultthing2.rot,
-                                                           poseresultthing3.rot,
-                                                           action.lerpamount);
-    }
+    poseresultthing.scale *= glm::mix(
+        poseresultthing2.scale, poseresultthing3.scale, action.lerpamount);
 
-    // the axis translation code of fear and despair...
-    float angle = glm::angle(poseresultthing.rot);
-
-    glm::vec3 baseaxis = glm::axis(poseresultthing.rot);
-
-    glm::vec3 boneaxis = glm::normalize(bone->tail - bone->head);
-
-    glm::quat swing = glm::rotation(glm::vec3(0.0f, 1.0f, 0.0f), boneaxis);
-
-    glm::quat twist = glm::angleAxis(bone->roll, boneaxis);
-
-    glm::quat axisquat = glm::normalize(twist * swing);
-
-    glm::vec3 axis = axisquat * baseaxis;
-
-    glm::quat final_quat;
-
-    final_quat = glm::normalize(glm::angleAxis(angle, axis));
-
-    glm::quat scalething = glm::rotation(glm::vec3(0, 1, 0), axis);
-
-    poseresultthing.scale = glm::vec3(1.0f) +
-                            glm::abs(axisquat * glm::vec3(1, 0, 0)) *
-                                (poseresultthing.scale.x - 1.0f) +
-                            glm::abs(axisquat * glm::vec3(0, 1, 0)) *
-                                (poseresultthing.scale.y - 1.0f) +
-                            glm::abs(axisquat * glm::vec3(0, 0, 1)) *
-                                (poseresultthing.scale.z - 1.0f);
-
-    if (boneindex == bonecode) {
-      if (poseresultthing.pos != glm::vec3(0) ||
-          poseresultthing.scale != glm::vec3(1) ||
-          final_quat != glm::quat(1, 0, 0, 0))
-        boneresult.check = true;
-      boneresult.scale = poseresultthing.scale;
-    }
-
-    boneresult.rot = final_quat * boneresult.rot;
-
-    boneresult.head = (final_quat) * ((boneresult.head - bone->head));
-    boneresult.head += poseresultthing.scale * (bone->tail - bone->head) -
-                       bone->tail + bone->head * 2.f;
-    boneresult.head += axisquat * (poseresultthing.pos * bone->restpose.scale);
-    boneindex = bone->parent;
+    poseresultthing.rot =
+        poseresultthing.rot *
+        glm::mix(poseresultthing2.rot, poseresultthing3.rot, action.lerpamount);
   }
 
-  boneresult.tail = inputbone.tail;
+  glm::mat4 poseresult = transtomatrix(
+      poseresultthing.pos, poseresultthing.scale, poseresultthing.rot);
 
-  boneresult.tail *= inputbone.restpose.scale;
-  boneresult.tail = inputbone.restpose.rot * boneresult.tail;
-  boneresult.tail += inputbone.restpose.pos;
-
-  boneresult.tail -= inputbone.head;
-
-  boneresult.tail = boneresult.rot * boneresult.tail;
-  boneresult.tail *= boneresult.scale;
-
-  boneresult.tail += boneresult.head;
+  boneresult = boneresult * poseresult;
 
   return boneresult;
 }
@@ -241,11 +199,7 @@ glm::quat clampQuatAngle(glm::quat q, float radianmax) {
 // apply animations of bones.
 void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
   for (auto& [code, bone] : modelgroup->Bonemap) {
-    BoneResult* boneresult = &modeltrans->BoneResultmapVector[code];
-    boneresult->head = bone.head;
-    boneresult->tail = bone.tail;
-    boneresult->rot = glm::quat(1, 0, 0, 0);
-    boneresult->scale = glm::vec3(1);
+    modeltrans->BoneResultmapVector[code] = glm::mat4(1.0f);
   }
 
   std::vector<actionapplystruct> actions;
@@ -275,28 +229,8 @@ void modelapplybones(Modeltransform* modeltrans, ModelGroupClass* modelgroup) {
 
   for (auto& [code, bone] : modelgroup->Bonemap) {
     modeltrans->BoneResultmapVector[code] =
-        applyboneactions(code, bone, actions, modelgroup);
+        applyboneactions(code, actions, modelgroup);
   }
-}
-
-glm::mat4 transtomatrix(const glm::vec3& pos, const glm::vec3& scale,
-                        const glm::quat& rot) {
-  glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), pos);
-
-  glm::mat4 rotationMatrix = glm::toMat4(rot);
-
-  glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), scale);
-
-  return translationMatrix * rotationMatrix * scaleMatrix;
-}
-
-BoneResult boneresultlerp(BoneResult a, BoneResult b, float t) {
-  BoneResult result;
-  result.head = a.head * (1 - t) + b.head * t;
-  result.tail = a.tail * (1 - t) + b.tail * t;
-  result.rot = a.rot * (1 - t) + b.rot * t;
-  result.scale = a.scale * (1 - t) + b.scale * t;
-  return result;
 }
 
 // renders modelgroup.
@@ -421,12 +355,6 @@ void renderModelGroup(Modeltransform* modeltrans,
               ModelGroupClass::Bone* bone =
                   &modelgroup->Bonemap[Bonecodevec[i]];
 
-              glm::mat4 restmat = transtomatrix(
-                  bone->restpose.pos, bone->restpose.scale, bone->restpose.rot);
-
-              BoneResult* boneresult =
-                  &modeltrans->BoneResultmapVector[Bonecodevec[i]];
-
               int index = i;
 
               glUniform1ui(
@@ -435,43 +363,21 @@ void renderModelGroup(Modeltransform* modeltrans,
                       ("bonelist[" + std::to_string(index) + "]").c_str()),
                   Bonecodevec[i]);
 
-              glUniform1i(glGetUniformLocation(
-                              shadertemp,
-                              ("resultbonecheck[" + std::to_string(index) + "]")
-                                  .c_str()),
-                          (boneresult->check) ? 1 : 0);
-
-              glUniformMatrix4fv(
-                  glGetUniformLocation(
-                      shadertemp,
-                      ("restmat[" + std::to_string(index) + "]").c_str()),
-                  1, GL_FALSE, glm::value_ptr(restmat));
-
               glUniform3f(
                   glGetUniformLocation(
                       shadertemp,
                       ("bonehead[" + std::to_string(index) + "]").c_str()),
                   bone->head.x, bone->head.y, bone->head.z);
 
-              glUniform3f(
+              glm::mat4 resultmat =
+                  modeltrans->BoneResultmapVector[Bonecodevec[i]] *
+                  glm::inverse(bone->restpose);
+
+              glUniformMatrix4fv(
                   glGetUniformLocation(
                       shadertemp,
-                      ("resultbonepos[" + std::to_string(index) + "]").c_str()),
-                  boneresult->head.x, boneresult->head.y, boneresult->head.z);
-
-              glUniform3f(glGetUniformLocation(
-                              shadertemp,
-                              ("resultbonescale[" + std::to_string(index) + "]")
-                                  .c_str()),
-                          boneresult->scale.x, boneresult->scale.y,
-                          boneresult->scale.z);
-
-              glUniform4f(glGetUniformLocation(
-                              shadertemp,
-                              ("resultbonequat[" + std::to_string(index) + "]")
-                                  .c_str()),
-                          boneresult->rot.x, boneresult->rot.y,
-                          boneresult->rot.z, boneresult->rot.w);
+                      ("resultbone[" + std::to_string(index) + "]").c_str()),
+                  1, GL_FALSE, glm::value_ptr(resultmat));
             }
 
             for (const auto& modelname : modelgroup->Models) {
@@ -547,22 +453,14 @@ void renderModelGroup(Modeltransform* modeltrans,
 
                     if (weight == 0.0f || bonecode == uint32_t(-1)) continue;
 
-                    BoneResult* boneresult =
-                        &modeltrans->BoneResultmapVector[bonecode];
-
                     ModelGroupClass::Bone* bone =
                         &modelgroup->Bonemap[bonecode];
 
-                    pos -= bone->head;
+                    glm::mat4 resultmat =
+                        modeltrans->BoneResultmapVector[bonecode] *
+                        glm::inverse(bone->restpose);
 
-                    pos *= bone->restpose.scale;
-                    pos = bone->restpose.rot * pos;
-                    pos += bone->restpose.pos;
-
-                    pos = boneresult->rot * pos;
-                    pos *= boneresult->scale;
-
-                    pos += boneresult->head;
+                    pos = resultmat * glm::vec4(pos, 1.f);
 
                     pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
                                          glm::vec3(0, 0, 1)) *

@@ -136,18 +136,12 @@ void ModelGroupsethitboxes(Modeltransform* modeltrans) {
           glm::vec3 checkpos = pos;
 
           pos = checkpos;
-          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
 
-          pos *= bone.restpose.scale;
-          pos = bone.restpose.rot * pos;
-          pos += bone.restpose.pos;
+          pos = bone.restpose * glm::vec4(pos, 1.f);
 
           pos -= bone.head;
 
-          pos = boneresult->rot * pos;
-          pos *= boneresult->scale;
-
-          pos += boneresult->head;
+          pos = modeltrans->BoneResultmapVector[index] * glm::vec4(pos, 1.f);
 
           pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
                                glm::vec3(0, 0, 1)) *
@@ -169,41 +163,6 @@ void ModelGroupsethitboxes(Modeltransform* modeltrans) {
             }
             glEnd();
           }
-          glDisable(GL_DEPTH_TEST);
-          glBegin(GL_LINES);
-
-          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
-          glColor4f(1, 1, 1, 1);
-          glm::vec3 pos = boneresult->head;
-
-          pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                               glm::vec3(0, 0, 1)) *
-                pos;
-
-          pos = modeltrans->rot * pos;
-          pos.x *= modeltrans->size.x;
-          pos.y *= modeltrans->size.y;
-          pos.z *= modeltrans->size.z;
-          pos += modeltrans->position;
-
-          glVertex3f(pos.x, pos.y, pos.z);
-
-          pos = boneresult->tail;
-
-          pos = glm::angleAxis(glm::radians(modeltrans->lookdir.x),
-                               glm::vec3(0, 0, 1)) *
-                pos;
-
-          pos = modeltrans->rot * pos;
-          pos.x *= modeltrans->size.x;
-          pos.y *= modeltrans->size.y;
-          pos.z *= modeltrans->size.z;
-          pos += modeltrans->position;
-
-          glVertex3f(pos.x, pos.y, pos.z);
-
-          glEnd();
-          glEnable(GL_DEPTH_TEST);
         }
       }
     }
@@ -221,27 +180,27 @@ void renderRagdoll() {
 
       if (Global->IsDebug && Settings->graphicsmode == OpenGL1) {
         Modeltransform* modeltrans = ragdoll->Modelthing;
-        for (auto& [index, bone] : modeltrans->BoneResultmapVector) {
-          glDisable(GL_DEPTH_TEST);
-          glBegin(GL_LINES);
+        // for (auto& [index, bone] : modeltrans->BoneResultmapVector) {
+        //   glDisable(GL_DEPTH_TEST);
+        //   glBegin(GL_LINES);
 
-          BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
-          glColor4f(1, 1, 1, 1);
-          glm::vec3 pos = boneresult->head;
+        //   BoneResult* boneresult = &modeltrans->BoneResultmapVector[index];
+        //   glColor4f(1, 1, 1, 1);
+        //   glm::vec3 pos = boneresult->head;
 
-          pos += modeltrans->position;
+        //   pos += modeltrans->position;
 
-          glVertex3f(pos.x, pos.y, pos.z);
+        //   glVertex3f(pos.x, pos.y, pos.z);
 
-          pos = boneresult->tail;
+        //   pos = boneresult->tail;
 
-          pos += modeltrans->position;
+        //   pos += modeltrans->position;
 
-          glVertex3f(pos.x, pos.y, pos.z);
+        //   glVertex3f(pos.x, pos.y, pos.z);
 
-          glEnd();
-          glEnable(GL_DEPTH_TEST);
-        }
+        //   glEnd();
+        //   glEnable(GL_DEPTH_TEST);
+        // }
       }
     }
   }

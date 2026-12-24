@@ -31,11 +31,8 @@ struct ModelGroupClass {
 
     glm::vec3 head, tail;
     uint32_t parent;
-    struct Pose {
-      glm::vec3 pos, scale;
-      glm::quat rot;
-    };
-    Pose restpose;
+
+    glm::mat4 restpose;
   };
   struct visibilitything {
     std::string name;
@@ -72,12 +69,6 @@ LIB_API uint32_t getboneindex(const std::string& name);
 
 LIB_API extern std::unordered_map<std::string, ModelGroupClass> ModelGroupMap;
 
-struct BoneResult {
-  glm::vec3 head = glm::vec3(0), tail = glm::vec3(0), scale = glm::vec3(1);
-  glm::quat rot = glm::quat(1, 0, 0, 0);
-  bool check = false;
-};
-
 struct Modeltransform {
   bool visible = true;
   std::vector<std::string> names;
@@ -95,7 +86,7 @@ struct Modeltransform {
   glm::vec2 lookdir;
   glm::quat rot;
 
-  std::unordered_map<uint32_t, BoneResult> BoneResultmapVector;
+  std::unordered_map<uint32_t, glm::mat4> BoneResultmapVector;
 
   void SetActions(const std::vector<int>& input);
 };

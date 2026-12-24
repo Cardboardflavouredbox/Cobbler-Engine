@@ -990,17 +990,18 @@ bool loadCBM(const std::filesystem::directory_entry& entry) {
       char name[64], parent[64];
       float roll;
       glm::vec3 head, tail;
-      ModelGroupClass::Bone::Pose temppose;
+      glm::mat4 temppose;
 
-      int what =
-          fscanf(file,
-                 "%s %f/%f %f %f/%f %f %f/%f %f "
-                 "%f/%f %f %f/%f %f %f %f %s",
-                 name, &roll, &head[0], &head[1], &head[2], &tail[0], &tail[1],
-                 &tail[2], &temppose.pos[0], &temppose.pos[1], &temppose.pos[2],
-                 &temppose.scale[0], &temppose.scale[1], &temppose.scale[2],
-                 &temppose.rot[3], &temppose.rot[0], &temppose.rot[1],
-                 &temppose.rot[2], parent);
+      int what = fscanf(file,
+                        "%s %f/%f %f %f/%f %f %f/%f %f %f %f/%f %f %f %f/%f %f "
+                        "%f %f/%f %f %f %f %s",
+                        name, &roll, &head[0], &head[1], &head[2], &tail[0],
+                        &tail[1], &tail[2], &temppose[0][0], &temppose[0][1],
+                        &temppose[0][2], &temppose[0][3], &temppose[1][0],
+                        &temppose[1][1], &temppose[1][2], &temppose[1][3],
+                        &temppose[2][0], &temppose[2][1], &temppose[2][2],
+                        &temppose[2][3], &temppose[3][0], &temppose[3][1],
+                        &temppose[3][2], &temppose[3][3], parent);
       uint32_t boneindex = getboneindex(name);
 
       modelgroup.Bonemap[boneindex].parent = getboneindex(parent);

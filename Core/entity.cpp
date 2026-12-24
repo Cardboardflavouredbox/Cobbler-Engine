@@ -117,17 +117,19 @@ void HitScanAttack(Entity* entity, uint32_t bonecode, float damage,
 
   glm::vec3 pos;
   if (bone != NULL) {
-    BoneResult* boneresult = &entity->Modelthing->BoneResultmapVector[bonecode];
+    pos = entity->position;
+    // glm::mat4* boneresult =
+    // &entity->Modelthing->BoneResultmapVector[bonecode];
 
-    pos = boneresult->tail;
-    pos = glm::angleAxis(glm::radians(entity->Modelthing->lookdir.x),
-                         glm::vec3(0, 0, 1)) *
-          pos;
+    // pos = boneresult->tail;
+    // pos = glm::angleAxis(glm::radians(entity->Modelthing->lookdir.x),
+    //                      glm::vec3(0, 0, 1)) *
+    //       pos;
 
-    pos *= entity->Modelthing->size;
-    pos = entity->Modelthing->rot * pos;
+    // pos *= entity->Modelthing->size;
+    // pos = entity->Modelthing->rot * pos;
 
-    pos += entity->Modelthing->position;
+    // pos += entity->Modelthing->position;
   } else {
     pos = entity->position;
   }

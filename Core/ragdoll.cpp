@@ -25,236 +25,246 @@ glm::vec3 getPerpendicularAxis(const glm::vec3& a, const glm::vec3& b) {
 
 bool boneheadcheck(bool isHead, uint32_t bonecode, Ragdoll* ragdoll,
                    bool& returncheck) {
-  returncheck = false;
-  const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
-  BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[bonecode];
-  Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[bonecode];
-  float radius = ragbone->bonelength / 8.f;
-  if (radius < 0.125f) radius = 0.125f;
-
-  glm::vec3* realpos;
-  if (isHead) {
-    realpos = &boneresult->head;
-  } else {
-    realpos = &boneresult->tail;
-  }
-
-  glm::vec3 checkpos = *realpos;
-
-  checkpos += ragdoll->position;
-
-  uint32_t parentcode = bone.parent;
-
-  std::vector<std::array<uint32_t, 3>> Faces;
-  bool solid = BSPthing(checkpos, radius, 0, Faces);
-
-  float dist = -1.f;
-  glm::vec3 result = glm::vec3(0);
-  glm::vec3 resultnormal = glm::vec3(0);
-
-  if (solid) {
-    Faces.clear();
-    recursiveBSPadd(0, Faces);
-  }
-
-  for (auto& face : Faces) {
-    glm::vec3 tempresult;
-    tempresult = closestPointTriangle(checkpos, GlobalMapBSP->Points[face[0]],
-                                      GlobalMapBSP->Points[face[1]],
-                                      GlobalMapBSP->Points[face[2]]);
-    float tempdist = glm::distance(tempresult, checkpos);
-    if (tempdist < radius && (dist < 0.f || dist > tempdist)) {
-      dist = tempdist;
-      glm::vec3 normal = glm::normalize(tempresult - checkpos);
-      resultnormal = normal;
-      result = normal * (radius - tempdist);
-    }
-  }
-
-  if (isHead) {
-    ragbone->headvel -= result * updatedeltaTime;
-  } else {
-    ragbone->tailvel -= result * updatedeltaTime;
-  }
-
-  if (std::abs(resultnormal.z) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.z *= -0.1f;
-    } else {
-      ragbone->tailvel.z *= -0.1f;
-    }
-  }
-  if (std::abs(resultnormal.y) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.y *= -0.1f;
-    } else {
-      ragbone->tailvel.y *= -0.1f;
-    }
-  }
-  if (std::abs(resultnormal.x) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.x *= -0.1f;
-    } else {
-      ragbone->tailvel.x *= -0.1f;
-    }
-  }
-
-  *realpos -= result;
-
-  resultnormal = glm::vec3(0);
-  bool check = false;
-  for (auto& [index, loopragbone] : ragdoll->Bones) {
-    if (index != bonecode && bone.parent != index &&
-        ragdoll->modelgroup->Bonemap[index].parent != bonecode &&
-        ragdoll->modelgroup->Bonemap[index].parent != bone.parent) {
-      BoneResult* tempboneresult =
-          &ragdoll->Modelthing->BoneResultmapVector[index];
-
-      float tempradius = loopragbone.bonelength / 8.f;
-
-      if (tempradius < 0.125f) continue;
-      glm::vec3 tempbonenormal =
-                    glm::normalize(tempboneresult->head - tempboneresult->tail),
-                bonenormal =
-                    glm::normalize(boneresult->head - boneresult->tail);
-
-      auto tempresult = capsuleraycheck(
-          boneresult->head + bonenormal * radius * 2.f + ragdoll->position,
-          boneresult->tail - bonenormal * radius * 2.f + ragdoll->position,
-          tempboneresult->tail + tempbonenormal * tempradius * 2.f +
-              ragdoll->position,
-          tempboneresult->head - tempbonenormal * tempradius * 2.f +
-              ragdoll->position);
-      if (tempresult.dist < radius + tempradius) {
-        resultnormal = glm::normalize(tempresult.A - tempresult.B);
-        loopragbone.headvel -= resultnormal * 64.f * updatedeltaTime;
-        loopragbone.tailvel -= resultnormal * 64.f * updatedeltaTime;
-
-        ragbone->headvel += resultnormal * 64.f * updatedeltaTime;
-        ragbone->tailvel += resultnormal * 64.f * updatedeltaTime;
-        check = true;
-        returncheck = true;
-        break;
-      }
-    }
-  }
-
-  if (std::abs(resultnormal.z) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.z *= -0.1f;
-    } else {
-      ragbone->tailvel.z *= -0.1f;
-    }
-  }
-  if (std::abs(resultnormal.y) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.y *= -0.1f;
-    } else {
-      ragbone->tailvel.y *= -0.1f;
-    }
-  }
-  if (std::abs(resultnormal.x) > 0.5f) {
-    if (isHead) {
-      ragbone->headvel.x *= -0.1f;
-    } else {
-      ragbone->tailvel.x *= -0.1f;
-    }
-  }
-
-  return dist >= 0.f || check;
+  return true;
 }
+//   returncheck = false;
+//   const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
+//   BoneResult* boneresult =
+//   &ragdoll->Modelthing->BoneResultmapVector[bonecode]; Ragdoll::RagdollBone*
+//   ragbone = &ragdoll->Bones[bonecode]; float radius = ragbone->bonelength
+//   / 8.f; if (radius < 0.125f) radius = 0.125f;
+
+//   glm::vec3* realpos;
+//   if (isHead) {
+//     realpos = &boneresult->head;
+//   } else {
+//     realpos = &boneresult->tail;
+//   }
+
+//   glm::vec3 checkpos = *realpos;
+
+//   checkpos += ragdoll->position;
+
+//   uint32_t parentcode = bone.parent;
+
+//   std::vector<std::array<uint32_t, 3>> Faces;
+//   bool solid = BSPthing(checkpos, radius, 0, Faces);
+
+//   float dist = -1.f;
+//   glm::vec3 result = glm::vec3(0);
+//   glm::vec3 resultnormal = glm::vec3(0);
+
+//   if (solid) {
+//     Faces.clear();
+//     recursiveBSPadd(0, Faces);
+//   }
+
+//   for (auto& face : Faces) {
+//     glm::vec3 tempresult;
+//     tempresult = closestPointTriangle(checkpos,
+//     GlobalMapBSP->Points[face[0]],
+//                                       GlobalMapBSP->Points[face[1]],
+//                                       GlobalMapBSP->Points[face[2]]);
+//     float tempdist = glm::distance(tempresult, checkpos);
+//     if (tempdist < radius && (dist < 0.f || dist > tempdist)) {
+//       dist = tempdist;
+//       glm::vec3 normal = glm::normalize(tempresult - checkpos);
+//       resultnormal = normal;
+//       result = normal * (radius - tempdist);
+//     }
+//   }
+
+//   if (isHead) {
+//     ragbone->headvel -= result * updatedeltaTime;
+//   } else {
+//     ragbone->tailvel -= result * updatedeltaTime;
+//   }
+
+//   if (std::abs(resultnormal.z) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.z *= -0.1f;
+//     } else {
+//       ragbone->tailvel.z *= -0.1f;
+//     }
+//   }
+//   if (std::abs(resultnormal.y) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.y *= -0.1f;
+//     } else {
+//       ragbone->tailvel.y *= -0.1f;
+//     }
+//   }
+//   if (std::abs(resultnormal.x) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.x *= -0.1f;
+//     } else {
+//       ragbone->tailvel.x *= -0.1f;
+//     }
+//   }
+
+//   *realpos -= result;
+
+//   resultnormal = glm::vec3(0);
+//   bool check = false;
+//   for (auto& [index, loopragbone] : ragdoll->Bones) {
+//     if (index != bonecode && bone.parent != index &&
+//         ragdoll->modelgroup->Bonemap[index].parent != bonecode &&
+//         ragdoll->modelgroup->Bonemap[index].parent != bone.parent) {
+//       BoneResult* tempboneresult =
+//           &ragdoll->Modelthing->BoneResultmapVector[index];
+
+//       float tempradius = loopragbone.bonelength / 8.f;
+
+//       if (tempradius < 0.125f) continue;
+//       glm::vec3 tempbonenormal =
+//                     glm::normalize(tempboneresult->head -
+//                     tempboneresult->tail),
+//                 bonenormal =
+//                     glm::normalize(boneresult->head - boneresult->tail);
+
+//       auto tempresult = capsuleraycheck(
+//           boneresult->head + bonenormal * radius * 2.f + ragdoll->position,
+//           boneresult->tail - bonenormal * radius * 2.f + ragdoll->position,
+//           tempboneresult->tail + tempbonenormal * tempradius * 2.f +
+//               ragdoll->position,
+//           tempboneresult->head - tempbonenormal * tempradius * 2.f +
+//               ragdoll->position);
+//       if (tempresult.dist < radius + tempradius) {
+//         resultnormal = glm::normalize(tempresult.A - tempresult.B);
+//         loopragbone.headvel -= resultnormal * 64.f * updatedeltaTime;
+//         loopragbone.tailvel -= resultnormal * 64.f * updatedeltaTime;
+
+//         ragbone->headvel += resultnormal * 64.f * updatedeltaTime;
+//         ragbone->tailvel += resultnormal * 64.f * updatedeltaTime;
+//         check = true;
+//         returncheck = true;
+//         break;
+//       }
+//     }
+//   }
+
+//   if (std::abs(resultnormal.z) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.z *= -0.1f;
+//     } else {
+//       ragbone->tailvel.z *= -0.1f;
+//     }
+//   }
+//   if (std::abs(resultnormal.y) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.y *= -0.1f;
+//     } else {
+//       ragbone->tailvel.y *= -0.1f;
+//     }
+//   }
+//   if (std::abs(resultnormal.x) > 0.5f) {
+//     if (isHead) {
+//       ragbone->headvel.x *= -0.1f;
+//     } else {
+//       ragbone->tailvel.x *= -0.1f;
+//     }
+//   }
+
+//   return dist >= 0.f || check;
+// }
 
 bool poscheck(glm::vec3 pos, glm::vec3 pos2, Ragdoll* ragdoll, float radius) {
-  pos += ragdoll->position;
-  pos2 += ragdoll->position;
-
-  if (radius < 0.125f) radius = 0.125f;
-
-  glm::vec3 checkpos = pos;
-
-  std::vector<std::array<uint32_t, 3>> Faces;
-  bool solid = BSPthing(checkpos, radius, 0, Faces);
-
-  float dist = -1.f;
-
-  if (solid) {
-    Faces.clear();
-    recursiveBSPadd(0, Faces);
-  }
-
-  for (auto& face : Faces) {
-    glm::vec3 tempresult;
-    tempresult = closestPointTriangle(checkpos, GlobalMapBSP->Points[face[0]],
-                                      GlobalMapBSP->Points[face[1]],
-                                      GlobalMapBSP->Points[face[2]]);
-    float tempdist = glm::distance(tempresult, checkpos);
-    if (tempdist < radius) {
-      return true;
-    }
-  }
-  for (auto& [index, loopragbone] : ragdoll->Bones) {
-    BoneResult* tempboneresult =
-        &ragdoll->Modelthing->BoneResultmapVector[index];
-
-    float tempradius = loopragbone.bonelength / 8.f;
-
-    if (tempradius < 0.125f) continue;
-
-    glm::vec3 tempbonenormal =
-                  glm::normalize(tempboneresult->head - tempboneresult->tail),
-              bonenormal = glm::normalize(pos2 - checkpos);
-
-    auto tempresult = capsuleraycheck(
-        pos2 + bonenormal * radius * 2.f, checkpos - bonenormal * radius * 2.f,
-        tempboneresult->tail + tempbonenormal * tempradius * 2.f +
-            ragdoll->position,
-        tempboneresult->head - tempbonenormal * tempradius * 2.f +
-            ragdoll->position);
-
-    if (tempresult.dist < radius + tempradius) {
-      return true;
-    }
-  }
-
-  return false;
+  return true;
 }
+//   pos += ragdoll->position;
+//   pos2 += ragdoll->position;
 
-void setragbonelen(const uint32_t& bonecode, Ragdoll* ragdoll) {
-  const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
-  BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[bonecode];
-  Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[bonecode];
-  float len = glm::distance(boneresult->head, boneresult->tail);
+//   if (radius < 0.125f) radius = 0.125f;
 
-  float radius = ragbone->bonelength / 8.f;
-  if (radius < 0.125f) radius = 0.125f;
+//   glm::vec3 checkpos = pos;
 
-  if (len != ragbone->bonelength) {
-    int dist = int(glm::abs(len - ragbone->bonelength) * updatedeltaTime *
-                       32.f / radius +
-                   1);
+//   std::vector<std::array<uint32_t, 3>> Faces;
+//   bool solid = BSPthing(checkpos, radius, 0, Faces);
 
-    glm::vec3 tailorigin = boneresult->tail;
-    glm::vec3 tail =
-        boneresult->head - glm::normalize(boneresult->head - boneresult->tail) *
-                               ragbone->bonelength;
+//   float dist = -1.f;
 
-    bool check = false;
-    for (int i = 1; i <= dist; i++) {
-      glm::vec3 temp = glm::mix(tailorigin, tail, (i) / (float)dist);
+//   if (solid) {
+//     Faces.clear();
+//     recursiveBSPadd(0, Faces);
+//   }
 
-      if (poscheck(temp, boneresult->head, ragdoll, radius)) {
-        check = true;
-        boneresult->tail = glm::mix(tailorigin, tail, (i - 1) / (float)dist);
-        break;
-      }
-    }
-    if (!check) {
-      boneresult->tail = tail;
-    }
-    ragbone->tailvel += (tail - tailorigin) * 8.f * updatedeltaTime;
-    ragbone->headvel -= (tail - tailorigin) * 8.f * updatedeltaTime;
-  }
-}
+//   for (auto& face : Faces) {
+//     glm::vec3 tempresult;
+//     tempresult = closestPointTriangle(checkpos,
+//     GlobalMapBSP->Points[face[0]],
+//                                       GlobalMapBSP->Points[face[1]],
+//                                       GlobalMapBSP->Points[face[2]]);
+//     float tempdist = glm::distance(tempresult, checkpos);
+//     if (tempdist < radius) {
+//       return true;
+//     }
+//   }
+//   for (auto& [index, loopragbone] : ragdoll->Bones) {
+//     BoneResult* tempboneresult =
+//         &ragdoll->Modelthing->BoneResultmapVector[index];
+
+//     float tempradius = loopragbone.bonelength / 8.f;
+
+//     if (tempradius < 0.125f) continue;
+
+//     glm::vec3 tempbonenormal =
+//                   glm::normalize(tempboneresult->head -
+//                   tempboneresult->tail),
+//               bonenormal = glm::normalize(pos2 - checkpos);
+
+//     auto tempresult = capsuleraycheck(
+//         pos2 + bonenormal * radius * 2.f, checkpos - bonenormal * radius
+//         * 2.f, tempboneresult->tail + tempbonenormal * tempradius * 2.f +
+//             ragdoll->position,
+//         tempboneresult->head - tempbonenormal * tempradius * 2.f +
+//             ragdoll->position);
+
+//     if (tempresult.dist < radius + tempradius) {
+//       return true;
+//     }
+//   }
+
+//   return false;
+// }
+
+void setragbonelen(const uint32_t& bonecode, Ragdoll* ragdoll) {}
+//   const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
+//   BoneResult* boneresult =
+//   &ragdoll->Modelthing->BoneResultmapVector[bonecode]; Ragdoll::RagdollBone*
+//   ragbone = &ragdoll->Bones[bonecode]; float len =
+//   glm::distance(boneresult->head, boneresult->tail);
+
+//   float radius = ragbone->bonelength / 8.f;
+//   if (radius < 0.125f) radius = 0.125f;
+
+//   if (len != ragbone->bonelength) {
+//     int dist = int(glm::abs(len - ragbone->bonelength) * updatedeltaTime *
+//                        32.f / radius +
+//                    1);
+
+//     glm::vec3 tailorigin = boneresult->tail;
+//     glm::vec3 tail =
+//         boneresult->head - glm::normalize(boneresult->head -
+//         boneresult->tail) *
+//                                ragbone->bonelength;
+
+//     bool check = false;
+//     for (int i = 1; i <= dist; i++) {
+//       glm::vec3 temp = glm::mix(tailorigin, tail, (i) / (float)dist);
+
+//       if (poscheck(temp, boneresult->head, ragdoll, radius)) {
+//         check = true;
+//         boneresult->tail = glm::mix(tailorigin, tail, (i - 1) / (float)dist);
+//         break;
+//       }
+//     }
+//     if (!check) {
+//       boneresult->tail = tail;
+//     }
+//     ragbone->tailvel += (tail - tailorigin) * 8.f * updatedeltaTime;
+//     ragbone->headvel -= (tail - tailorigin) * 8.f * updatedeltaTime;
+//   }
+// }
 
 // void setragbonebackward(const uint32_t& bonecode, Ragdoll* ragdoll) {
 //   const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
@@ -299,190 +309,196 @@ void setragbonelen(const uint32_t& bonecode, Ragdoll* ragdoll) {
 //   }
 // }
 
-void setragboneforward(const uint32_t& bonecode, Ragdoll* ragdoll) {
-  const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
-  BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[bonecode];
-  Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[bonecode];
+void setragboneforward(const uint32_t& bonecode, Ragdoll* ragdoll) {}
+//   const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
+//   BoneResult* boneresult =
+//   &ragdoll->Modelthing->BoneResultmapVector[bonecode]; Ragdoll::RagdollBone*
+//   ragbone = &ragdoll->Bones[bonecode];
 
-  float radius = ragbone->bonelength / 8.f;
-  if (radius < 0.125f) radius = 0.125f;
+//   float radius = ragbone->bonelength / 8.f;
+//   if (radius < 0.125f) radius = 0.125f;
 
-  uint32_t parent = bone.parent;
+//   uint32_t parent = bone.parent;
 
-  if (parent != uint32_t(-1)) {
-    BoneResult* parentresult =
-        &ragdoll->Modelthing->BoneResultmapVector[parent];
+//   if (parent != uint32_t(-1)) {
+//     BoneResult* parentresult =
+//         &ragdoll->Modelthing->BoneResultmapVector[parent];
 
-    int dist = int(glm::distance(boneresult->head, parentresult->tail) * 32.f *
-                       updatedeltaTime / radius +
-                   1);
+//     int dist = int(glm::distance(boneresult->head, parentresult->tail) * 32.f
+//     *
+//                        updatedeltaTime / radius +
+//                    1);
 
-    glm::vec3 headorigin = boneresult->head;
-    glm::vec3 head = parentresult->tail;
+//     glm::vec3 headorigin = boneresult->head;
+//     glm::vec3 head = parentresult->tail;
 
-    bool check = false;
-    for (int i = 1; i <= dist; i++) {
-      glm::vec3 temp = glm::mix(headorigin, head, i / (float)dist);
+//     bool check = false;
+//     for (int i = 1; i <= dist; i++) {
+//       glm::vec3 temp = glm::mix(headorigin, head, i / (float)dist);
 
-      if (poscheck(temp, boneresult->tail, ragdoll, radius)) {
-        check = true;
-        boneresult->head = glm::mix(headorigin, head, i / (float)dist);
-        break;
-      }
-    }
-    if (!check) {
-      boneresult->head = head;
-    }
-    ragbone->headvel += (head - headorigin) * 4.f * updatedeltaTime;
-    ragdoll->Bones[parent].tailvel -=
-        (head - headorigin) * 4.f * updatedeltaTime;
-  }
-  setragbonelen(bonecode, ragdoll);
-}
+//       if (poscheck(temp, boneresult->tail, ragdoll, radius)) {
+//         check = true;
+//         boneresult->head = glm::mix(headorigin, head, i / (float)dist);
+//         break;
+//       }
+//     }
+//     if (!check) {
+//       boneresult->head = head;
+//     }
+//     ragbone->headvel += (head - headorigin) * 4.f * updatedeltaTime;
+//     ragdoll->Bones[parent].tailvel -=
+//         (head - headorigin) * 4.f * updatedeltaTime;
+//   }
+//   setragbonelen(bonecode, ragdoll);
+// }
 
-void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {
-  const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
-  BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[bonecode];
-  Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[bonecode];
+void applyboneragdoll(const uint32_t& bonecode, Ragdoll* ragdoll) {}
+//   const auto& bone = ragdoll->modelgroup->Bonemap[bonecode];
+//   BoneResult* boneresult =
+//   &ragdoll->Modelthing->BoneResultmapVector[bonecode];
+//   Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[bonecode];
+//   uint32_t parent = bone.parent;
 
-  uint32_t parent = bone.parent;
+//   if (ragbone->bonelength < 0.125f && parent != uint32_t(-1)) {
+//     applyboneragdoll(parent, ragdoll);
+//     BoneResult* parentresult =
+//         &ragdoll->Modelthing->BoneResultmapVector[parent];
 
-  if (ragbone->bonelength < 0.125f && parent != uint32_t(-1)) {
-    applyboneragdoll(parent, ragdoll);
-    BoneResult* parentresult =
-        &ragdoll->Modelthing->BoneResultmapVector[parent];
+//     boneresult->head = parentresult->tail;
+//     boneresult->tail =
+//         ragbone->bonelength *
+//             glm::normalize(parentresult->tail - parentresult->head) +
+//         boneresult->head;
+//     boneresult->check = true;
+//     return;
+//   }
 
-    boneresult->head = parentresult->tail;
-    boneresult->tail =
-        ragbone->bonelength *
-            glm::normalize(parentresult->tail - parentresult->head) +
-        boneresult->head;
-    boneresult->check = true;
-    return;
-  }
+//   float radius = ragbone->bonelength / 8.f;
+//   if (radius < 0.125f) radius = 0.125f;
 
-  float radius = ragbone->bonelength / 8.f;
-  if (radius < 0.125f) radius = 0.125f;
+//   if (boneresult->check) return;
 
-  if (boneresult->check) return;
+//   if (parent != uint32_t(-1)) applyboneragdoll(parent, ragdoll);
 
-  if (parent != uint32_t(-1)) applyboneragdoll(parent, ragdoll);
+//   ragbone->headvel.z -= ragdoll->gravity * updatedeltaTime / 2.f;
+//   ragbone->tailvel.z -= ragdoll->gravity * updatedeltaTime / 2.f;
 
-  ragbone->headvel.z -= ragdoll->gravity * updatedeltaTime / 2.f;
-  ragbone->tailvel.z -= ragdoll->gravity * updatedeltaTime / 2.f;
+//   glm::vec3 originalhead = boneresult->head, originaltail = boneresult->tail;
 
-  glm::vec3 originalhead = boneresult->head, originaltail = boneresult->tail;
+//   ragbone->originalnormal = glm::normalize(boneresult->head -
+//   boneresult->tail);
 
-  ragbone->originalnormal = glm::normalize(boneresult->head - boneresult->tail);
+//   int dist =
+//       int(glm::length(ragbone->headvel) * 8.f * updatedeltaTime / radius +
+//       1);
 
-  int dist =
-      int(glm::length(ragbone->headvel) * 8.f * updatedeltaTime / radius + 1);
+//   for (int i = 1; i <= dist; i++) {
+//     boneresult->head += ragbone->headvel * (updatedeltaTime / dist);
 
-  for (int i = 1; i <= dist; i++) {
-    boneresult->head += ragbone->headvel * (updatedeltaTime / dist);
+//     bool collided2 = false;
+//     bool collided = boneheadcheck(true, bonecode, ragdoll, collided2);
 
-    bool collided2 = false;
-    bool collided = boneheadcheck(true, bonecode, ragdoll, collided2);
+//     if (collided2) {
+//       boneresult->head -= ragbone->headvel * (updatedeltaTime / dist);
+//       break;
+//     }
+//     if (collided) {
+//       break;
+//     }
+//   }
 
-    if (collided2) {
-      boneresult->head -= ragbone->headvel * (updatedeltaTime / dist);
-      break;
-    }
-    if (collided) {
-      break;
-    }
-  }
+//   dist =
+//       int(glm::length(ragbone->tailvel) * 8.f * updatedeltaTime / radius +
+//       1);
 
-  dist =
-      int(glm::length(ragbone->tailvel) * 8.f * updatedeltaTime / radius + 1);
+//   for (int i = 1; i <= dist; i++) {
+//     boneresult->tail += ragbone->tailvel * (updatedeltaTime / dist);
 
-  for (int i = 1; i <= dist; i++) {
-    boneresult->tail += ragbone->tailvel * (updatedeltaTime / dist);
+//     bool collided2 = false;
+//     bool collided = boneheadcheck(false, bonecode, ragdoll, collided2);
 
-    bool collided2 = false;
-    bool collided = boneheadcheck(false, bonecode, ragdoll, collided2);
+//     if (collided2) {
+//       boneresult->tail -= ragbone->tailvel * (updatedeltaTime / dist);
+//       break;
+//     }
+//     if (collided) {
+//       ragbone->tailcollided = true;
+//       break;
+//     }
+//   }
 
-    if (collided2) {
-      boneresult->tail -= ragbone->tailvel * (updatedeltaTime / dist);
-      break;
-    }
-    if (collided) {
-      ragbone->tailcollided = true;
-      break;
-    }
-  }
+//   if (parent != uint32_t(-1)) {
+//     BoneResult* parentresult =
+//         &ragdoll->Modelthing->BoneResultmapVector[parent];
 
-  if (parent != uint32_t(-1)) {
-    BoneResult* parentresult =
-        &ragdoll->Modelthing->BoneResultmapVector[parent];
+//     glm::vec3 parentoriginDir =
+//                   glm::normalize(parentresult->tail - parentresult->head),
+//               parentboneoriginDir =
+//                   glm::normalize(ragdoll->modelgroup->Bonemap[parent].tail -
+//                                  ragdoll->modelgroup->Bonemap[parent].head);
 
-    glm::vec3 parentoriginDir =
-                  glm::normalize(parentresult->tail - parentresult->head),
-              parentboneoriginDir =
-                  glm::normalize(ragdoll->modelgroup->Bonemap[parent].tail -
-                                 ragdoll->modelgroup->Bonemap[parent].head);
+//     glm::vec3 parentDir = glm::rotation(parentboneoriginDir, parentoriginDir)
+//     *
+//                           glm::normalize(bone.tail - bone.head);
 
-    glm::vec3 parentDir = glm::rotation(parentboneoriginDir, parentoriginDir) *
-                          glm::normalize(bone.tail - bone.head);
+//     glm::vec3 childDir = glm::normalize(boneresult->tail - boneresult->head);
 
-    glm::vec3 childDir = glm::normalize(boneresult->tail - boneresult->head);
+//     if (glm::length(parentresult->tail - parentresult->head) > 0.0001f &&
+//         glm::length(boneresult->tail - boneresult->head) > 0.0001f) {
+//       float cosAngle = glm::clamp(glm::dot(parentDir, childDir),
+//       -1.0f, 1.0f); float degrees = glm::degrees(glm::acos(cosAngle));
 
-    if (glm::length(parentresult->tail - parentresult->head) > 0.0001f &&
-        glm::length(boneresult->tail - boneresult->head) > 0.0001f) {
-      float cosAngle = glm::clamp(glm::dot(parentDir, childDir), -1.0f, 1.0f);
-      float degrees = glm::degrees(glm::acos(cosAngle));
+//       ragbone->tailvel += (parentDir * ragbone->bonelength + boneresult->head
+//       -
+//                            boneresult->tail) *
+//                           ((degrees / 18.f) + 1.f) * updatedeltaTime;
+//       if (degrees > 60.f || ragbone->isanewbone) {
+//         if (!ragbone->isanewbone) {
+//           degrees = 60.f - degrees;
+//           parentDir =
+//               glm::angleAxis(glm::radians(degrees),
+//                              getPerpendicularAxis(parentDir, childDir)) *
+//               childDir;
+//         }
 
-      ragbone->tailvel += (parentDir * ragbone->bonelength + boneresult->head -
-                           boneresult->tail) *
-                          ((degrees / 18.f) + 1.f) * updatedeltaTime;
-      if (degrees > 60.f || ragbone->isanewbone) {
-        if (!ragbone->isanewbone) {
-          degrees = 60.f - degrees;
-          parentDir =
-              glm::angleAxis(glm::radians(degrees),
-                             getPerpendicularAxis(parentDir, childDir)) *
-              childDir;
-        }
+//         bool check = false;
 
-        bool check = false;
+//         glm::vec3 checkpos = boneresult->tail;
 
-        glm::vec3 checkpos = boneresult->tail;
+//         const float lerpmax = 64;
 
-        const float lerpmax = 64;
+//         for (int i = 1; i <= lerpmax; i++) {
+//           glm::vec3 newnromal = glm::slerp(childDir, parentDir, i / lerpmax);
 
-        for (int i = 1; i <= lerpmax; i++) {
-          glm::vec3 newnromal = glm::slerp(childDir, parentDir, i / lerpmax);
+//           checkpos = boneresult->head + newnromal * ragbone->bonelength;
 
-          checkpos = boneresult->head + newnromal * ragbone->bonelength;
+//           if (poscheck(checkpos, boneresult->head, ragdoll,
+//                        ragbone->bonelength / 8.f)) {
+//             check = true;
+//             glm::vec3 newernromal =
+//                 glm::slerp(childDir, parentDir, (i - 1) / lerpmax);
 
-          if (poscheck(checkpos, boneresult->head, ragdoll,
-                       ragbone->bonelength / 8.f)) {
-            check = true;
-            glm::vec3 newernromal =
-                glm::slerp(childDir, parentDir, (i - 1) / lerpmax);
+//             checkpos = boneresult->head + newernromal * ragbone->bonelength;
+//             ragbone->tailcollided = true;
+//             break;
+//           }
+//         }
 
-            checkpos = boneresult->head + newernromal * ragbone->bonelength;
-            ragbone->tailcollided = true;
-            break;
-          }
-        }
+//         if (!check) {
+//           checkpos = boneresult->head + parentDir * ragbone->bonelength;
+//         }
 
-        if (!check) {
-          checkpos = boneresult->head + parentDir * ragbone->bonelength;
-        }
+//         boneresult->tail = checkpos;
+//       }
+//     }
+//   }
 
-        boneresult->tail = checkpos;
-      }
-    }
-  }
-
-  boneresult->check = true;
-}
+//   boneresult->check = true;
+// }
 
 void UpdateRagdoll(Ragdoll* ragdoll) {
   ModelGroupClass* modelgroup = ragdoll->modelgroup;
   for (auto& [code, bone] : ragdoll->Modelthing->BoneResultmapVector) {
-    bone.check = false;
     ragdoll->Bones[code].tailcollided = false;
   }
 
@@ -493,7 +509,8 @@ void UpdateRagdoll(Ragdoll* ragdoll) {
   for (int i = 0; i < 3; i++) {
     for (int j = ragdoll->BoneDFSlist.size(); j >= 0; j--) {
       uint32_t code = ragdoll->BoneDFSlist[j];
-      BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[code];
+      // BoneResult* boneresult =
+      // &ragdoll->Modelthing->BoneResultmapVector[code];
       Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[code];
 
       // if (!ragbone->tailcollided)
@@ -504,52 +521,53 @@ void UpdateRagdoll(Ragdoll* ragdoll) {
     }
   }
 
-  for (auto& code : ragdoll->BoneDFSlist) {
-    BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[code];
-    Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[code];
-    uint32_t parent = modelgroup->Bonemap[code].parent;
+  // for (auto& code : ragdoll->BoneDFSlist) {
+  //   BoneResult* boneresult = &ragdoll->Modelthing->BoneResultmapVector[code];
+  //   Ragdoll::RagdollBone* ragbone = &ragdoll->Bones[code];
+  //   uint32_t parent = modelgroup->Bonemap[code].parent;
 
-    float lerpamount = std::pow(0.1f, updatedeltaTime);
+  //   float lerpamount = std::pow(0.1f, updatedeltaTime);
 
-    ragbone->headvel.x *= lerpamount;
-    ragbone->tailvel.x *= lerpamount;
-    ragbone->headvel.y *= lerpamount;
-    ragbone->tailvel.y *= lerpamount;
+  //   ragbone->headvel.x *= lerpamount;
+  //   ragbone->tailvel.x *= lerpamount;
+  //   ragbone->headvel.y *= lerpamount;
+  //   ragbone->tailvel.y *= lerpamount;
 
-    glm::vec3 normal = glm::normalize(ragbone->headvel);
-    float len = glm::length(ragbone->headvel);
-    if (len > 64.f) ragbone->headvel = normal * 64.f;
+  //   glm::vec3 normal = glm::normalize(ragbone->headvel);
+  //   float len = glm::length(ragbone->headvel);
+  //   if (len > 64.f) ragbone->headvel = normal * 64.f;
 
-    if (ragbone->headvel.z < -32) ragbone->headvel.z = -32;
+  //   if (ragbone->headvel.z < -32) ragbone->headvel.z = -32;
 
-    normal = glm::normalize(ragbone->tailvel);
-    len = glm::length(ragbone->tailvel);
-    if (len > 64.f) ragbone->tailvel = normal * 64.f;
+  //   normal = glm::normalize(ragbone->tailvel);
+  //   len = glm::length(ragbone->tailvel);
+  //   if (len > 64.f) ragbone->tailvel = normal * 64.f;
 
-    if (ragbone->tailvel.z < -32) ragbone->tailvel.z = -32;
+  //   if (ragbone->tailvel.z < -32) ragbone->tailvel.z = -32;
 
-    glm::vec3 newnormal = glm::normalize(boneresult->head - boneresult->tail);
+  //   glm::vec3 newnormal = glm::normalize(boneresult->head -
+  //   boneresult->tail);
 
-    boneresult->rot =
-        glm::rotation(ragbone->restDir, newnormal) * ragbone->restRot;
-  }
+  //   boneresult->rot =
+  //       glm::rotation(ragbone->restDir, newnormal) * ragbone->restRot;
+  // }
 
   int cnt = 0;
   glm::vec3 accpos = glm::vec3(0);
 
   for (auto& [code, bone] : modelgroup->Bonemap) {
     if (bone.parent == uint32_t(-1)) {
-      accpos += ragdoll->Modelthing->BoneResultmapVector[code].head;
+      // accpos += ragdoll->Modelthing->BoneResultmapVector[code].head;
       cnt++;
     }
   }
 
   accpos /= cnt;
 
-  for (auto& [code, bone] : ragdoll->Modelthing->BoneResultmapVector) {
-    bone.head -= accpos;
-    bone.tail -= accpos;
-  }
+  // for (auto& [code, bone] : ragdoll->Modelthing->BoneResultmapVector) {
+  //   bone.head -= accpos;
+  //   bone.tail -= accpos;
+  // }
   ragdoll->Modelthing->position += accpos;
   ragdoll->position += accpos;
 
@@ -641,11 +659,11 @@ void RagdollSpawn(Entity* SourceEntity) {
 
     ragdoll->Bones[newboneindex].isanewbone = true;
 
-    ragdoll->Modelthing->BoneResultmapVector[newboneindex];
-    ragdoll->Modelthing->BoneResultmapVector[newboneindex].head =
-        ragdoll->Modelthing->BoneResultmapVector[tempbone.parent].tail;
-    ragdoll->Modelthing->BoneResultmapVector[newboneindex].tail =
-        ragdoll->Modelthing->BoneResultmapVector[tempbone.child].head;
+    // ragdoll->Modelthing->BoneResultmapVector[newboneindex];
+    // ragdoll->Modelthing->BoneResultmapVector[newboneindex].head =
+    //     ragdoll->Modelthing->BoneResultmapVector[tempbone.parent].tail;
+    // ragdoll->Modelthing->BoneResultmapVector[newboneindex].tail =
+    //     ragdoll->Modelthing->BoneResultmapVector[tempbone.child].head;
   }
 
   for (auto& [index, bone] : ragdoll->Modelthing->BoneResultmapVector) {
@@ -666,11 +684,11 @@ void RagdollSpawn(Entity* SourceEntity) {
     glm::quat tempquat = glm::angleAxis(
         glm::radians(ragdoll->Modelthing->lookdir.x), glm::vec3(0, 0, 1));
 
-    bone.head = tempquat * bone.head;
+    // bone.head = tempquat * bone.head;
 
-    bone.tail = tempquat * bone.tail;
+    // bone.tail = tempquat * bone.tail;
 
-    bone.rot = tempquat * bone.rot;
+    // bone.rot = tempquat * bone.rot;
   }
 
   std::unordered_set<uint32_t> visited;
@@ -678,7 +696,7 @@ void RagdollSpawn(Entity* SourceEntity) {
   for (auto& [code, bone] : ragdoll->modelgroup->Bonemap) {
     glm::vec3 diff = bone.head - bone.tail;
     ragdoll->Bones[code].restDir = glm::normalize(diff);
-    ragdoll->Bones[code].restRot = bone.restpose.rot;
+    ragdoll->Bones[code].restRot = glm::mat4(bone.restpose);
 
     if (bone.parent != uint32_t(-1)) {
       ragdoll->Bones[bone.parent].haschildren = true;

@@ -17,11 +17,7 @@ uniform mat4 model;
 uniform mat4 UIreversemodel;
 
 uniform uint bonelist[64];
-uniform mat4 restmat[64];
-uniform vec3 bonehead[64];
-uniform vec3 resultbonepos[64];
-uniform vec4 resultbonequat[64];
-uniform vec3 resultbonescale[64];
+uniform mat4 resultbone[64];
 uniform mat4 transformmat;
 
 uniform int actionsize;
@@ -88,27 +84,10 @@ BoneResult getboneresult(int boneindex) {
   vec4 resultcheck = result;
 
   vec3 NormalResult = aNormal;
-  result -= vec4(bonehead[boneindexresult], 0.0);
 
-  result = restmat[boneindexresult] * result;
+  result = resultbone[boneindexresult] * result;
 
-  // result = resultbonescale[index + i * actionsize] * result;
-
-  result = vec4(qtransform(resultbonequat[boneindexresult], result.xyz), 1.0);
-
-  vec3 scaletemp = resultbonescale[boneindexresult];
-
-  result.x *= scaletemp.x;
-  result.y *= scaletemp.y;
-  result.z *= scaletemp.z;
-
-  vec3 postemp = resultbonepos[boneindexresult];
-  result.x += postemp.x;
-  result.y += postemp.y;
-  result.z += postemp.z;
-
-  NormalResult = mat3(restmat[boneindexresult]) * NormalResult;
-  NormalResult = qtransform(resultbonequat[boneindexresult], NormalResult.xyz);
+  NormalResult = mat3(resultbone[boneindexresult]) * NormalResult;
 
   BoneResult boneresult;
   boneresult.pos = result;
